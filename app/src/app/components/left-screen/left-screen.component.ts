@@ -42,16 +42,20 @@ export class LeftScreenComponent {
   private analyser: AnalyserNode | null = null;
   private animationFrame: number | null = null;
 
-  onJoystickStart(event: MouseEvent | TouchEvent) {
+  onJoystickStart(event: PointerEvent) {
+    const target = event.currentTarget as HTMLElement;
+    target.setPointerCapture(event.pointerId);
+    
     this.isDraggingJoystick = true;
     this.handleJoystickMove(event);
+    event.stopPropagation();
   }
 
-  handleJoystickMove(event: MouseEvent | TouchEvent) {
+  handleJoystickMove(event: PointerEvent) {
     if (!this.isDraggingJoystick) return;
 
-    const clientX = 'touches' in event ? event.touches[0].clientX : event.clientX;
-    const clientY = 'touches' in event ? event.touches[0].clientY : event.clientY;
+    const clientX = event.clientX;
+    const clientY = event.clientY;
 
     const stickBase = document.getElementById('joystick-base');
     if (!stickBase) return;
@@ -71,14 +75,16 @@ export class LeftScreenComponent {
 
     this.joystickPos.set({ x: dx, y: dy });
     this.detectJoystickAction(dx, dy);
+    event.stopPropagation();
   }
 
-  onJoystickEnd() {
+  onJoystickEnd(event: PointerEvent) {
     if (this.isDraggingJoystick) {
       this.sfx.play('thud');
+      this.isDraggingJoystick = false;
+      this.joystickPos.set({ x: 0, y: 0 });
+      event.stopPropagation();
     }
-    this.isDraggingJoystick = false;
-    this.joystickPos.set({ x: 0, y: 0 });
   }
 
   private detectJoystickAction(x: number, y: number) {

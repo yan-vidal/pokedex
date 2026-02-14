@@ -242,21 +242,18 @@
     </div>
 
     <!-- Physical Controls -->
-    <div class="mt-auto flex justify-between items-center px-2 pb-4"
-         (mousemove)="handleJoystickMove($event)"
-         (touchmove)="handleJoystickMove($event)"
-         (mouseup)="onJoystickEnd()"
-         (touchend)="onJoystickEnd()"
-         (mouseleave)="onJoystickEnd()">
+    <div class="mt-auto flex justify-between items-center px-2 pb-4">
       
       <!-- Analog Lever/Joystick -->
       <div id="joystick-base" 
-           class="w-12 h-12 bg-slate-900 rounded-full border-4 border-slate-800 shadow-xl flex items-center justify-center relative shrink-0">
+           (pointerdown)="onJoystickStart($event)"
+           (pointermove)="handleJoystickMove($event)"
+           (pointerup)="onJoystickEnd($event)"
+           (pointercancel)="onJoystickEnd($event)"
+           class="w-12 h-12 bg-slate-900 rounded-full border-4 border-slate-800 shadow-xl flex items-center justify-center relative shrink-0 touch-none">
         <div 
-          (mousedown)="onJoystickStart($event)"
-          (touchstart)="onJoystickStart($event); $event.preventDefault()"
           [style.transform]="'translate(' + joystickPos().x + 'px, ' + joystickPos().y + 'px)'"
-          class="w-8 h-8 bg-gradient-to-br from-slate-700 to-slate-900 rounded-full border-2 border-black shadow-lg flex items-center justify-center transition-transform duration-75 cursor-grab active:cursor-grabbing select-none"
+          class="w-8 h-8 bg-gradient-to-br from-slate-700 to-slate-900 rounded-full border-2 border-black shadow-lg flex items-center justify-center transition-transform duration-75 pointer-events-none select-none"
         >
           <div class="w-2 h-2 bg-slate-600 rounded-full blur-[0.5px]"></div>
         </div>
