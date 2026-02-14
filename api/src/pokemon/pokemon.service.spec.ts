@@ -38,15 +38,15 @@ describe('PokemonService (Unit)', () => {
       repository.findAll.mockResolvedValue(result);
 
       expect(await service.list({})).toEqual(result);
-      expect(repository.findAll).toHaveBeenCalledWith(20, 0); // Default values
+      expect(repository.findAll).toHaveBeenCalledWith(20, 0, undefined);
     });
 
-    it('should use provided limit and offset', async () => {
+    it('should use provided limit, offset and search', async () => {
       const result: IPokemonList = { count: 0, next: null, previous: null, results: [] };
       repository.findAll.mockResolvedValue(result);
 
-      await service.list({ limit: 10, offset: 5 });
-      expect(repository.findAll).toHaveBeenCalledWith(10, 5);
+      await service.list({ limit: 10, offset: 5, search: 'char' });
+      expect(repository.findAll).toHaveBeenCalledWith(10, 5, 'char');
     });
   });
 

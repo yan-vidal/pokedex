@@ -1,0 +1,15 @@
+<div class="flex flex-col gap-1 select-none animate-fade-in w-full h-full p-1">
+  @for (row of rows; track row) {
+    <div class="flex justify-center gap-1 w-full flex-1">
+      @for (key of row; track key) {
+        <button 
+          (mousedown)="$event.preventDefault()"
+          (click)="handleKey(key)"
+          class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 font-mono text-[11px] font-bold rounded hover:bg-emerald-500 hover:text-slate-950 active:scale-95 transition-all flex items-center justify-center flex-1"
+          [ngClass]="{ 'flex-[1.5] bg-rose-500/20 border-rose-500/30 text-rose-500': key === 'DEL' }">
+          {{ key }}
+        </button>
+      }
+    </div>
+  }
+</div>

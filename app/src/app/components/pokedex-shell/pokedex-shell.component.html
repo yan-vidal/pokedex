@@ -45,7 +45,8 @@
         [isLoading]="isListLoading()"
         (onSelect)="selectPokemon($event)"
         (onNext)="toggleView()"
-        (onPrev)="loadMore()">
+        (onPrev)="loadMore()"
+        (onSearch)="handleSearch($event)">
       </app-right-screen>
 
 

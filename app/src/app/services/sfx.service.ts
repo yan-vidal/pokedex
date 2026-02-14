@@ -160,6 +160,36 @@ export class SfxService implements ISfxService {
       filter.connect(gain);
       gain.connect(ctx.destination);
       this.startAndStop(osc, now, 0.1);
+    },
+
+    /** Electronic static and high-pitched pop simulating a CRT screen turning off/on */
+    crt: (ctx, now) => {
+      // High pitched static burst
+      const bufferSize = ctx.sampleRate * 0.1;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const output = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.setValueAtTime(5000, now);
+      const noiseGain = ctx.createGain();
+      noiseGain.gain.setValueAtTime(0.05, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(ctx.destination);
+      noise.start(now);
+
+      // Electric "pop"
+      const { osc, gain } = this.createNodes(ctx);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1000, now);
+      osc.frequency.exponentialRampToValueAtTime(50, now + 0.1);
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      this.startAndStop(osc, now, 0.1);
     }
   };
 

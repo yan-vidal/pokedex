@@ -61,6 +61,10 @@ export class PokedexShellComponent implements OnInit {
   }
 
   selectPokemon(name: string): void {
+    if (!name) {
+      this.selectedPokemon.set(null);
+      return;
+    }
     this.pokemonService.getPokemonDetails(name).subscribe({
       next: (details) => this.selectedPokemon.set(details),
       error: (err) => console.error('Error loading details', err)
@@ -86,6 +90,23 @@ export class PokedexShellComponent implements OnInit {
   toggleOpen(): void {
     if (!this.authService.isLoggedIn() && !this.isOpen()) return;
     this.setOpen(!this.isOpen());
+  }
+
+  handleSearch(query: string): void {
+    this.selectedPokemon.set(null);
+    this.offset.set(0);
+    
+    this.isListLoading.set(true);
+    this.pokemonService.getPokemons(this.limit, 0, query).subscribe({
+      next: (data) => {
+        this.pokemons.set(data.results);
+        this.isListLoading.set(false);
+      },
+      error: (err) => {
+        console.error('Search error', err);
+        this.isListLoading.set(false);
+      }
+    });
   }
 
   private dragStartX = 0;

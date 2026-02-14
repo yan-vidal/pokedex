@@ -12,10 +12,10 @@ export class PokemonService {
 
   constructor(private readonly http: HttpClient) {}
 
-  getPokemons(limit: number = 20, offset: number = 0): Observable<IPokemonList> {
-    return this.http.get<IPokemonList>(this.apiUrl, {
-      params: { limit, offset }
-    });
+  getPokemons(limit: number = 20, offset: number = 0, search?: string): Observable<IPokemonList> {
+    const params: any = { limit, offset };
+    if (search) params.search = search;
+    return this.http.get<IPokemonList>(this.apiUrl, { params });
   }
 
   getPokemonDetails(nameOrId: string): Observable<IPokemonDetails> {

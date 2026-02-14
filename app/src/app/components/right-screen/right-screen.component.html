@@ -1,6 +1,6 @@
 <div class="absolute inset-0 overflow-hidden rounded-r-2xl shadow-xl">
     
-    <!-- Background Layer with Clip-Path (Visual only) -->
+    <!-- Background Layer with Clip-Path -->
     <div class="absolute inset-0 bg-red-600 pointer-events-none z-0"
          style="clip-path: path('M 0 0 Q 310 0, 320 85 L 320 520 L 0 520 Z');">
     </div>
@@ -15,29 +15,81 @@
 
     <!-- Interactive Content Layer -->
     <div class="relative z-10 flex flex-col p-6 pt-24 h-full">
-        <!-- Information Screen -->
-        <div class="bg-slate-800 rounded pt-1.5 px-3 pb-3 h-20 border-4 border-slate-900 shadow-[inset_0_0_10px_rgba(0,0,0,1)] overflow-hidden mb-6 relative">
-           <div class="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%)] z-10 pointer-events-none bg-[length:100%_4px]"></div>
+        
+        <!-- Top Spacer to push everything down -->
+        <div class="flex-1"></div>
+
+        <!-- VISOR AREA (Details or Keyboard) -->
+        <div class="bg-slate-800 rounded h-24 border-4 border-slate-900 shadow-[inset_0_0_10px_rgba(0,0,0,1)] overflow-hidden mb-4 relative flex items-center justify-center">
+          <div class="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%)] z-10 pointer-events-none bg-[length:100%_4px]"></div>
           
-          @if (selectedPokemon(); as pk) {
-            <div class="text-[12px] text-green-400 font-mono leading-tight">
-              <p class="font-bold border-b border-green-900/50 mb-1 pb-1 uppercase">
-                {{ pk.name }}: {{ pk.types[0].type.name }} {{ pk.types[1] ? '/ ' + pk.types[1].type.name : '' }}
-              </p>
-              <p class="mb-2 text-green-300">
-                HT: {{ pk.height / 10 }}m | WT: {{ pk.weight / 10 }}kg
-              </p>
-              <p class="opacity-80">EXP: {{ pk.base_experience }} | ABILITY: {{ pk.abilities[0].ability.name | uppercase }}</p>
-            </div>
-          } @else {
-            <div class="h-full flex items-center justify-center text-green-900/50 text-[12px] font-mono animate-pulse">
-                SELECT POKEMON
-            </div>
+          <!-- CRT Transition Layer -->
+          @if (isTransitioning()) {
+            <div class="absolute inset-0 z-40 bg-white animate-crt-flicker"></div>
           }
+
+          <div class="relative z-20 w-full h-full flex flex-col justify-center overflow-hidden"
+               [class.animate-crt-off]="isTransitioning()">
+            
+            @if (isSearchMode()) {
+              <div class="w-full h-full animate-fade-in">
+                <app-virtual-keyboard (onKeyPress)="handleKeyboardInput($event)"></app-virtual-keyboard>
+              </div>
+            } @else {
+              @if (selectedPokemon(); as pk) {
+                <div class="text-[12px] text-green-400 font-mono leading-tight animate-fade-in px-3 py-1.5">
+                  <p class="font-bold border-b border-green-900/50 mb-1 pb-1 uppercase truncate">
+                    {{ pk.name }}: @if(pk.types && pk.types.length > 0) { {{ pk.types[0].type.name }} {{ pk.types[1] ? '/ ' + pk.types[1].type.name : '' }} }
+                  </p>
+                  <p class="mb-1 text-green-300">
+                    HT: {{ pk.height / 10 }}m | WT: {{ pk.weight / 10 }}kg
+                  </p>
+                  <p class="opacity-80 truncate uppercase text-[10px]">
+                    EXP: {{ pk.base_experience }} | 
+                    ABILITY: @if(pk.abilities && pk.abilities.length > 0) { {{ pk.abilities[0].ability.name.replace('-', ' ') }} }
+                  </p>
+                </div>
+              } @else {
+                <div class="h-full flex flex-col items-center justify-center text-green-900/50 text-[10px] font-mono animate-pulse">
+                    <span>SYSTEM IDLE</span>
+                    <span class="text-[8px] opacity-40 mt-1 uppercase">Awaiting subject selection</span>
+                </div>
+              }
+            }
+          </div>
         </div>
 
-        <!-- Grid of Blue Buttons (List) - Fixed height for 3 rows -->
-        <div #scrollContainer class="h-[160px] overflow-y-auto mb-6 pr-2 custom-scrollbar scroll-smooth relative z-20">
+        <!-- Search Bar -->
+        <div class="mb-4">
+          <button (click)="enterSearchMode()" 
+                  class="w-full bg-slate-900 border-2 border-slate-950 rounded p-1.5 flex items-center gap-2 transition-all h-9 group active:scale-[0.98]"
+                  [ngClass]="{ 'border-green-500/40': isSearchMode() }">
+            <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 transition-colors" 
+                 [class.text-green-500]="isSearchMode()" 
+                 [class.text-slate-600]="!isSearchMode()"
+                 fill="none" stroke="currentColor" stroke-width="4">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <div class="flex-grow font-mono text-[9px] text-left tracking-widest uppercase truncate transition-colors"
+                 [class.text-green-400]="isSearchMode() || searchQuery()"
+                 [class.text-slate-600]="!isSearchMode() && !searchQuery()">
+              {{ searchQuery() || 'SEARCH DATABASE...' }}
+              @if (isSearchMode() && !searchQuery()) {
+                <span class="animate-pulse opacity-50">_</span>
+              }
+            </div>
+            @if (searchQuery()) {
+              <div (click)="$event.stopPropagation(); sfx.play('pop'); searchQuery.set(''); onSearch.emit('')" 
+                   class="text-[10px] text-red-600 hover:text-red-400 font-bold px-1 transition-colors h-full flex items-center">
+                ✕
+              </div>
+            }
+          </button>
+        </div>
+
+        <!-- Grid of Blue Buttons (List) -->
+        <div #scrollContainer class="h-[150px] overflow-y-auto mb-4 pr-2 custom-scrollbar scroll-smooth relative z-20">
           
           @if (isLoading()) {
             <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-[1px] z-30 flex flex-col items-center justify-center rounded">
@@ -62,20 +114,18 @@
         </div>
 
         <!-- Footer Navigation Buttons -->
-        <div class="mt-auto">
+        <div>
            <div class="flex gap-4">
               <button (click)="sfx.play('pop'); onPrev.emit()"
-                [disabled]="isLoading()"
-                class="flex-1 h-12 bg-slate-800 rounded border-b-4 border-black active:border-b-0 active:translate-y-1 disabled:opacity-50 disabled:translate-y-0 disabled:border-b-4 transition-all flex flex-col items-center justify-center leading-none text-[10px] text-slate-300 font-bold tracking-tighter uppercase"
+                [disabled]="isLoading() || isSearchMode()"
+                class="flex-1 h-12 bg-slate-800 rounded border-b-4 border-black active:border-b-0 active:translate-y-1 disabled:opacity-30 disabled:translate-y-0 disabled:border-b-4 transition-all flex flex-col items-center justify-center leading-none text-[10px] text-slate-300 font-bold tracking-tighter uppercase"
               >
-                 <span>LOAD</span>
-                 <span>MORE</span>
+                 <span>LOAD MORE</span>
               </button>
               <button (click)="sfx.play('pop'); onNext.emit()"
                 class="flex-1 h-12 bg-slate-800 rounded border-b-4 border-black active:border-b-0 active:translate-y-1 transition-all flex flex-col items-center justify-center leading-none text-[10px] text-slate-300 font-bold tracking-tighter uppercase"
               >
-                 <span>TOGGLE</span>
-                 <span>VIEW</span>
+                 <span>TOGGLE VIEW</span>
               </button>
            </div>
         </div>
