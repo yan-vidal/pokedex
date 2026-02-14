@@ -111,6 +111,11 @@ export class LeftScreenComponent {
     this.pressedDir.set(null);
   }
 
+  recenter3d() {
+    this.sfx.play('click');
+    this.pokemon3dViewer?.resetCamera();
+  }
+
   navigateTab(direction: 'prev' | 'next') {
     if (this.viewMode() === 'artwork' && this.displayMode() === '3d') {
       if (direction === 'next') this.pokemon3dViewer?.moveCamera('right');

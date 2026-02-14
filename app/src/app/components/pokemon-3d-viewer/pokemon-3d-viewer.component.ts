@@ -81,6 +81,9 @@ export class Pokemon3dViewerComponent implements AfterViewInit, OnDestroy {
     this.controls.enableDamping = true;
     this.controls.autoRotate = false;
     this.controls.enablePan = false;
+    
+    this.controls.minDistance = 2;
+    this.controls.maxDistance = 10;
   }
 
   private clearScene() {
@@ -186,6 +189,12 @@ export class Pokemon3dViewerComponent implements AfterViewInit, OnDestroy {
 
     this.camera.position.add(delta);
     this.controls.target.add(delta);
+
+    const limit = 2;
+    this.controls.target.x = Math.max(-limit, Math.min(limit, this.controls.target.x));
+    this.controls.target.y = Math.max(-limit, Math.min(limit, this.controls.target.y));
+    this.controls.target.z = Math.max(-limit, Math.min(limit, this.controls.target.z));
+    
     this.controls.update();
   }
 
@@ -216,6 +225,10 @@ export class Pokemon3dViewerComponent implements AfterViewInit, OnDestroy {
       this.controls.target.set(0, 0, 0);
       this.camera.position.set(0, 0, 5);
       this.controls.update();
+    }
+    if (this.currentModel) {
+      this.currentModel.rotation.set(0, 0, 0);
+      this.currentModel.position.y = 0;
     }
   }
 
