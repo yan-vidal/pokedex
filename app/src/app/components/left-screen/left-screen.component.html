@@ -254,7 +254,7 @@
            class="w-12 h-12 bg-slate-900 rounded-full border-4 border-slate-800 shadow-xl flex items-center justify-center relative shrink-0">
         <div 
           (mousedown)="onJoystickStart($event)"
-          (touchstart)="onJoystickStart($event)"
+          (touchstart)="onJoystickStart($event); $event.preventDefault()"
           [style.transform]="'translate(' + joystickPos().x + 'px, ' + joystickPos().y + 'px)'"
           class="w-8 h-8 bg-gradient-to-br from-slate-700 to-slate-900 rounded-full border-2 border-black shadow-lg flex items-center justify-center transition-transform duration-75 cursor-grab active:cursor-grabbing select-none"
         >
@@ -290,16 +290,16 @@
         <div class="absolute inset-0 grid grid-cols-3 grid-rows-3">
           <div class="col-start-2 row-start-1 h-full w-full cursor-pointer" 
                (mousedown)="onDPadPress('up')" (mouseup)="onDPadRelease()" (mouseleave)="onDPadRelease()"
-               (touchstart)="onDPadPress('up')" (touchend)="onDPadRelease()"></div>
+               (touchstart)="onDPadPress('up'); $event.preventDefault()" (touchend)="onDPadRelease()"></div>
           <div class="col-start-2 row-start-3 h-full w-full cursor-pointer" 
                (mousedown)="onDPadPress('down')" (mouseup)="onDPadRelease()" (mouseleave)="onDPadRelease()"
-               (touchstart)="onDPadPress('down')" (touchend)="onDPadRelease()"></div>
+               (touchstart)="onDPadPress('down'); $event.preventDefault()" (touchend)="onDPadRelease()"></div>
           <div class="col-start-1 row-start-2 h-full w-full cursor-pointer" 
                (mousedown)="onDPadPress('left')" (mouseup)="onDPadRelease()" (mouseleave)="onDPadRelease()"
-               (touchstart)="onDPadPress('left')" (touchend)="onDPadRelease()"></div>
+               (touchstart)="onDPadPress('left'); $event.preventDefault()" (touchend)="onDPadRelease()"></div>
           <div class="col-start-3 row-start-2 h-full w-full cursor-pointer" 
                (mousedown)="onDPadPress('right')" (mouseup)="onDPadRelease()" (mouseleave)="onDPadRelease()"
-               (touchstart)="onDPadPress('right')" (touchend)="onDPadRelease()"></div>
+               (touchstart)="onDPadPress('right'); $event.preventDefault()" (touchend)="onDPadRelease()"></div>
           <!-- Center Dot -->
           <div class="col-start-2 row-start-2 flex items-center justify-center">
             <div class="w-2 h-2 bg-black/20 rounded-full"></div>
