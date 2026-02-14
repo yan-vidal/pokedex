@@ -3,8 +3,6 @@
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
-  transform-style: preserve-3d;
-  clip-path: path('M 0 0 Q 310 0, 320 85 L 320 520 L 0 520 Z');
 }
 
 @keyframes crt-off {
