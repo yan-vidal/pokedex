@@ -82,7 +82,7 @@ export class Pokemon3dViewerComponent implements AfterViewInit, OnDestroy {
     this.controls.autoRotate = false;
     this.controls.enablePan = false;
     
-    this.controls.minDistance = 2;
+    this.controls.minDistance = 1.5;
     this.controls.maxDistance = 10;
   }
 
