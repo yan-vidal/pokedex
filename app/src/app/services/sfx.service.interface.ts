@@ -12,4 +12,6 @@ export type SoundType =
   | 'whoosh' 
   | 'keyboard' 
   | 'thud'
-  | 'crt';
+  | 'crt'
+  | 'zoom-in'
+  | 'zoom-out';

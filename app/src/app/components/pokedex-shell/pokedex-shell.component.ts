@@ -22,6 +22,7 @@ export class PokedexShellComponent implements OnInit {
   private readonly sfx = inject(ISfxService);
 
   isOpen = signal(false);
+  zoomState = signal<'none' | 'left' | 'right'>('none');
   viewMode = signal<'artwork' | 'details'>('artwork');
   pokemons = signal<IPokemon[]>([]);
   selectedPokemon = signal<IPokemonDetails | null>(null);
@@ -38,12 +39,19 @@ export class PokedexShellComponent implements OnInit {
         this.pokemons.set([]);
         this.selectedPokemon.set(null);
         this.isOpen.set(false);
+        this.zoomState.set('none');
         untracked(() => this.viewMode.set('artwork'));
       }
     }, { allowSignalWrites: true });
   }
 
   ngOnInit(): void {}
+
+  setZoom(state: 'none' | 'left' | 'right'): void {
+    if (state === 'none') this.sfx.play('zoom-out');
+    else this.sfx.play('zoom-in');
+    this.zoomState.set(state);
+  }
 
   loadPokemons(): void {
     this.isListLoading.set(true);
@@ -85,6 +93,7 @@ export class PokedexShellComponent implements OnInit {
     
     this.sfx.play('whoosh');
     this.isOpen.set(open);
+    if (!open) this.zoomState.set('none');
   }
 
   toggleOpen(): void {

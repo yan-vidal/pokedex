@@ -190,6 +190,28 @@ export class SfxService implements ISfxService {
       gain.gain.setValueAtTime(0.1, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
       this.startAndStop(osc, now, 0.1);
+    },
+
+    /** Digital ascending sweep for zooming in */
+    'zoom-in': (ctx, now) => {
+      const { osc, gain } = this.createNodes(ctx);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(400, now);
+      osc.frequency.exponentialRampToValueAtTime(1200, now + 0.2);
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      this.startAndStop(osc, now, 0.2);
+    },
+
+    /** Digital descending sweep for zooming out */
+    'zoom-out': (ctx, now) => {
+      const { osc, gain } = this.createNodes(ctx);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1200, now);
+      osc.frequency.exponentialRampToValueAtTime(400, now + 0.2);
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      this.startAndStop(osc, now, 0.2);
     }
   };
 

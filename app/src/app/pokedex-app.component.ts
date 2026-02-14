@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 @Component({
@@ -6,4 +6,9 @@ import { RouterOutlet } from '@angular/router';
   templateUrl: './pokedex-app.component.html',
   styleUrl: './pokedex-app.component.scss'
 })
-export class PokedexAppComponent {}
+export class PokedexAppComponent {
+  @HostListener('contextmenu', ['$event'])
+  onContextMenu(event: Event) {
+    event.preventDefault();
+  }
+}
