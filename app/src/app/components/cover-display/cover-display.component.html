@@ -1,7 +1,7 @@
 <div class="absolute inset-0 bg-red-600 rounded-l-2xl rounded-r-sm shadow-xl flex flex-col p-6 items-center justify-center pt-24 overflow-hidden"
      style="clip-path: path('M 0 85 Q 110 0, 320 0 L 320 520 L 0 520 Z');">
     
-    <!-- 3D Border Overlay (Matching your manual path) -->
+    <!-- 3D Border Overlay -->
     <svg class="absolute inset-0 w-full h-full pointer-events-none z-50" viewBox="0 0 320 520" preserveAspectRatio="none">
       <path d="M 0 85 Q 110 0, 320 0 L 320 520 L 0 520 Z" 
             fill="none" 
@@ -25,7 +25,7 @@
             </button>
         }
 
-        <div class="relative z-20 font-mono text-emerald-500 text-xs h-full flex flex-col justify-between py-1">
+        <div class="relative z-20 font-mono text-emerald-500 text-xs h-full flex flex-col py-1">
             <div>
                 <div class="text-center border-b border-emerald-900/30 pb-1 mb-2 tracking-widest font-bold h-4 overflow-hidden"
                      [ngClass]="{ 
@@ -52,30 +52,31 @@
                         </div>
                     </div>
 
-                                    <div (click)="!isLoggedIn() && activeField.set('pass')"
-                                         class="flex flex-col gap-1 group"
-                                         [ngClass]="{ 'cursor-pointer': !isLoggedIn() }">
-                                        <div class="flex items-center justify-between pr-1">
-                                            <span class="text-[8px] text-emerald-900 group-hover:text-emerald-700 transition-colors uppercase truncate">ACCESS CODE</span>
-                                            @if (!isLoggedIn()) {
-                                                <button (click)="$event.stopPropagation(); showPassword.set(!showPassword())" 
-                                                        class="text-emerald-900/50 hover:text-emerald-500 transition-colors">
-                                                    @if (showPassword()) {
-                                                        <svg viewBox="0 0 24 24" class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                                                    } @else {
-                                                        <svg viewBox="0 0 24 24" class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-                                                    }
-                                                </button>
-                                            }
-                                        </div>
-                                        <div class="bg-emerald-950/20 border border-emerald-900/50 p-1.5 h-7 flex items-center transition-all overflow-hidden"
-                                             [ngClass]="{ 
-                                                    'border-emerald-400 bg-emerald-900/30 shadow-[0_0_10px_rgba(52,211,153,0.1)]': activeField() === 'pass' && !isLoggedIn(),
-                                                    'shake border-rose-500 bg-rose-900/20': isShaking() === 'pass'
-                                                 }">
-                                            <span class="tracking-widest whitespace-nowrap">{{isLoggedIn() ? '********' : (showPassword() ? password() : '*'.repeat(password().length))}}@if (activeField() === 'pass' && !isLoggedIn()) { <span class="animate-pulse">_</span> }</span>
-                                        </div>
-                                    </div>                </div>
+                    <div (click)="!isLoggedIn() && activeField.set('pass')"
+                         class="flex flex-col gap-1 group"
+                         [ngClass]="{ 'cursor-pointer': !isLoggedIn() }">
+                        <div class="flex items-center justify-between pr-1">
+                            <span class="text-[8px] text-emerald-900 group-hover:text-emerald-700 transition-colors uppercase truncate">ACCESS CODE</span>
+                            @if (!isLoggedIn()) {
+                                <button (click)="$event.stopPropagation(); showPassword.set(!showPassword())" 
+                                        class="text-emerald-900/50 hover:text-emerald-500 transition-colors">
+                                    @if (showPassword()) {
+                                        <svg viewBox="0 0 24 24" class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    } @else {
+                                        <svg viewBox="0 0 24 24" class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                                    }
+                                </button>
+                            }
+                        </div>
+                        <div class="bg-emerald-950/20 border border-emerald-900/50 p-1.5 h-7 flex items-center transition-all overflow-hidden"
+                             [ngClass]="{ 
+                                    'border-emerald-400 bg-emerald-900/30 shadow-[0_0_10px_rgba(52,211,153,0.1)]': activeField() === 'pass' && !isLoggedIn(),
+                                    'shake border-rose-500 bg-rose-900/20': isShaking() === 'pass'
+                                 }">
+                            <span class="tracking-widest whitespace-nowrap">{{isLoggedIn() ? '********' : (showPassword() ? password() : '*'.repeat(password().length))}}@if (activeField() === 'pass' && !isLoggedIn()) { <span class="animate-pulse">_</span> }</span>
+                        </div>
+                    </div>
+                </div>
 
                 <!-- Error Message -->
                 <div class="h-4 mt-1">
@@ -120,8 +121,8 @@
                     }
                 </div>
             } @else {
-                <!-- Logged In View: Avatar and Settings -->
-                <div class="flex-1 flex flex-col items-center justify-center animate-fade-in border-t border-emerald-900/20">
+                <!-- Logged In View: Avatar and Settings (Lowered) -->
+                <div class="mt-8 pt-4 border-t border-emerald-900/20 flex flex-col items-center gap-4 animate-fade-in">
                     <!-- Holographic Avatar -->
                     <div class="w-16 h-16 bg-emerald-500/5 border-2 border-emerald-500/30 rounded-full flex items-center justify-center relative overflow-hidden shadow-[0_0_20px_rgba(16,185,129,0.1)]">
                         <div class="w-10 h-10 bg-emerald-500/20 rounded-full absolute -bottom-2 blur-sm"></div>
