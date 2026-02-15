@@ -230,6 +230,18 @@ export class CoverDisplayComponent implements OnInit {
     this.playVolumePreview();
   }
 
+  onSliderPointerDown(event: PointerEvent) {
+    const target = event.currentTarget as HTMLElement;
+    target.setPointerCapture(event.pointerId);
+    event.stopPropagation();
+  }
+
+  onSliderPointerUp(event: PointerEvent) {
+    const target = event.currentTarget as HTMLElement;
+    target.releasePointerCapture(event.pointerId);
+    event.stopPropagation();
+  }
+
   private previewTimeout: any;
   private playVolumePreview() {
     if (this.previewTimeout) return;

@@ -161,7 +161,11 @@
                                 <!-- UI SFX Volume -->
                                 <div class="flex flex-col gap-1.5 pl-2">
                                     <span class="text-[7px] text-emerald-900 uppercase font-bold tracking-tighter">System UI Sound</span>
-                                    <div class="flex items-center gap-3 bg-emerald-950/10 p-2 px-4 rounded border border-emerald-900/20">
+                                    <div class="flex items-center gap-3 bg-emerald-950/10 p-2 px-4 rounded border border-emerald-900/20"
+                                         (mousedown)="$event.stopPropagation()"
+                                         (touchstart)="$event.stopPropagation()"
+                                         (mouseup)="$event.stopPropagation()"
+                                         (touchend)="$event.stopPropagation()">
                                         <div class="flex items-center gap-2 flex-grow">
                                             <div class="text-emerald-500/50">
                                                 @if (audioSettings.uiVolume() === 0) {
@@ -178,7 +182,9 @@
                                                    min="0" max="1" step="0.01" 
                                                    [value]="audioSettings.uiVolume()" 
                                                    (input)="onUiVolumeChange($event)"
-                                                   class="flex-grow h-1 bg-emerald-900/50 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+                                                   (pointerdown)="onSliderPointerDown($event)"
+                                                   (pointerup)="onSliderPointerUp($event)"
+                                                   class="flex-grow h-1 bg-emerald-900/50 rounded-lg appearance-none cursor-pointer accent-emerald-500 touch-none">
                                         </div>
                                     </div>
                                 </div>
@@ -186,7 +192,11 @@
                                 <!-- Pokemon Cries Volume -->
                                 <div class="flex flex-col gap-1.5 pl-2">
                                     <span class="text-[7px] text-emerald-900 uppercase font-bold tracking-tighter">Pokemon Vocalization</span>
-                                    <div class="flex items-center gap-3 bg-emerald-950/10 p-2 px-4 rounded border border-emerald-900/20">
+                                    <div class="flex items-center gap-3 bg-emerald-950/10 p-2 px-4 rounded border border-emerald-900/20"
+                                         (mousedown)="$event.stopPropagation()"
+                                         (touchstart)="$event.stopPropagation()"
+                                         (mouseup)="$event.stopPropagation()"
+                                         (touchend)="$event.stopPropagation()">
                                         <div class="flex items-center gap-2 flex-grow">
                                             <div class="text-emerald-500/50">
                                                 @if (audioSettings.criesVolume() === 0) {
@@ -203,7 +213,9 @@
                                                    min="0" max="1" step="0.01" 
                                                    [value]="audioSettings.criesVolume()" 
                                                    (input)="onCriesVolumeChange($event)"
-                                                   class="flex-grow h-1 bg-emerald-900/50 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+                                                   (pointerdown)="onSliderPointerDown($event)"
+                                                   (pointerup)="onSliderPointerUp($event)"
+                                                   class="flex-grow h-1 bg-emerald-900/50 rounded-lg appearance-none cursor-pointer accent-emerald-500 touch-none">
                                         </div>
                                     </div>
                                 </div>
