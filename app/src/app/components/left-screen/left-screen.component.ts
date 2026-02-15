@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { IPokemonDetails } from '@shared/interfaces/pokemon.interface';
 import { Pokemon3dViewerComponent } from '../pokemon-3d-viewer/pokemon-3d-viewer.component';
 import { ISfxService } from '../../services/sfx.service.interface';
+import { IAudioSettingsService } from '../../services/audio-settings.service.interface';
 import { inject } from '@angular/core';
 
 @Component({
@@ -14,6 +15,7 @@ import { inject } from '@angular/core';
 })
 export class LeftScreenComponent {
   private readonly sfx = inject(ISfxService);
+  private readonly audioSettings = inject(IAudioSettingsService);
   @ViewChild('scrollContainer') scrollContainer!: ElementRef<HTMLDivElement>;
   @ViewChild(Pokemon3dViewerComponent) pokemon3dViewer?: Pokemon3dViewerComponent;
 
@@ -157,7 +159,7 @@ export class LeftScreenComponent {
       this.stopAudio();
       this.currentAudio = new Audio(cryUrl);
       this.currentAudio.crossOrigin = "anonymous";
-      this.currentAudio.volume = 0.3;
+      this.currentAudio.volume = this.audioSettings.criesVolume();
       this.setupAudioAnalysis();
       this.isPlaying.set(true);
       this.currentAudio.play().then(() => {

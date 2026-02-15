@@ -2,6 +2,7 @@ import { Component, signal, inject, ChangeDetectionStrategy, OnInit, input, effe
 import { CommonModule } from '@angular/common';
 import { IAuthService } from '../../services/auth.service.interface';
 import { ISfxService } from '../../services/sfx.service.interface';
+import { IAudioSettingsService } from '../../services/audio-settings.service.interface';
 
 @Component({
   selector: 'app-cover-display',
@@ -14,6 +15,7 @@ import { ISfxService } from '../../services/sfx.service.interface';
 export class CoverDisplayComponent implements OnInit {
   private readonly authService = inject(IAuthService);
   public readonly sfx = inject(ISfxService);
+  public readonly audioSettings = inject(IAudioSettingsService);
   
   accessDeniedTrigger = input<number>(0);
 
@@ -29,6 +31,7 @@ export class CoverDisplayComponent implements OnInit {
   isShaking = signal<'user' | 'pass' | null>(null);
   isNoticeShaking = signal(false);
   showPassword = signal(false);
+  activeTab = signal<'profile' | 'audio'>('profile');
 
   keyboardKeys = ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z', '0','1','2','3','4','5','6','7','8','9'];
 
@@ -213,5 +216,27 @@ export class CoverDisplayComponent implements OnInit {
     this.mode.set('login');
     this.statusMessage.set('IDENTITY VERIFICATION');
     this.errorMessage.set(null);
+  }
+
+  onUiVolumeChange(event: Event) {
+    const target = event.target as HTMLInputElement;
+    this.audioSettings.setUiVolume(parseFloat(target.value));
+    this.playVolumePreview();
+  }
+
+  onCriesVolumeChange(event: Event) {
+    const target = event.target as HTMLInputElement;
+    this.audioSettings.setCriesVolume(parseFloat(target.value));
+    this.playVolumePreview();
+  }
+
+  private previewTimeout: any;
+  private playVolumePreview() {
+    if (this.previewTimeout) return;
+    
+    this.sfx.play('pop');
+    this.previewTimeout = setTimeout(() => {
+      this.previewTimeout = null;
+    }, 100);
   }
 }

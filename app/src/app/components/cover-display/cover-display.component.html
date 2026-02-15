@@ -37,55 +37,57 @@
                     {{ statusMessage() }}
                 </div>
                 
-                <!-- Inputs -->
-                <div class="grid grid-cols-2 gap-2">
-                    <div (click)="!isLoggedIn() && activeField.set('user')"
-                         class="flex flex-col gap-1 group"
-                         [ngClass]="{ 'cursor-pointer': !isLoggedIn() }">
-                        <span class="text-[8px] text-emerald-900 group-hover:text-emerald-700 transition-colors uppercase truncate">TRAINER ID</span>
-                        <div class="bg-emerald-950/20 border border-emerald-900/50 p-1.5 h-7 flex items-center transition-all overflow-hidden" 
-                             [ngClass]="{ 
-                                'border-emerald-400 bg-emerald-900/30 shadow-[0_0_10px_rgba(52,211,153,0.1)]': activeField() === 'user' && !isLoggedIn(),
-                                'shake border-rose-500 bg-rose-900/20': isShaking() === 'user'
-                             }">
-                            <span class="tracking-widest whitespace-nowrap">{{username()}}@if (activeField() === 'user' && !isLoggedIn()) { <span class="animate-pulse">_</span> }</span>
-                        </div>
-                    </div>
-
-                    <div (click)="!isLoggedIn() && activeField.set('pass')"
-                         class="flex flex-col gap-1 group"
-                         [ngClass]="{ 'cursor-pointer': !isLoggedIn() }">
-                        <div class="flex items-center justify-between pr-1">
-                            <span class="text-[8px] text-emerald-900 group-hover:text-emerald-700 transition-colors uppercase truncate">ACCESS CODE</span>
-                            @if (!isLoggedIn()) {
-                                <button (click)="$event.stopPropagation(); showPassword.set(!showPassword())" 
-                                        class="text-emerald-900/50 hover:text-emerald-500 transition-colors">
-                                    @if (showPassword()) {
-                                        <svg viewBox="0 0 24 24" class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                                    } @else {
-                                        <svg viewBox="0 0 24 24" class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-                                    }
-                                </button>
-                            }
-                        </div>
-                        <div class="bg-emerald-950/20 border border-emerald-900/50 p-1.5 h-7 flex items-center transition-all overflow-hidden"
-                             [ngClass]="{ 
-                                    'border-emerald-400 bg-emerald-900/30 shadow-[0_0_10px_rgba(52,211,153,0.1)]': activeField() === 'pass' && !isLoggedIn(),
-                                    'shake border-rose-500 bg-rose-900/20': isShaking() === 'pass'
+                @if (!isLoggedIn()) {
+                    <!-- Inputs (Only shown when logged out) -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <div (click)="!isLoggedIn() && activeField.set('user')"
+                             class="flex flex-col gap-1 group"
+                             [ngClass]="{ 'cursor-pointer': !isLoggedIn() }">
+                            <span class="text-[8px] text-emerald-900 group-hover:text-emerald-700 transition-colors uppercase truncate">TRAINER ID</span>
+                            <div class="bg-emerald-950/20 border border-emerald-900/50 p-1.5 h-7 flex items-center transition-all overflow-hidden" 
+                                 [ngClass]="{ 
+                                    'border-emerald-400 bg-emerald-900/30 shadow-[0_0_10px_rgba(52,211,153,0.1)]': activeField() === 'user' && !isLoggedIn(),
+                                    'shake border-rose-500 bg-rose-900/20': isShaking() === 'user'
                                  }">
-                            <span class="tracking-widest whitespace-nowrap">{{isLoggedIn() ? '********' : (showPassword() ? password() : '*'.repeat(password().length))}}@if (activeField() === 'pass' && !isLoggedIn()) { <span class="animate-pulse">_</span> }</span>
+                                <span class="tracking-widest whitespace-nowrap">{{username()}}@if (activeField() === 'user' && !isLoggedIn()) { <span class="animate-pulse">_</span> }</span>
+                            </div>
+                        </div>
+
+                        <div (click)="!isLoggedIn() && activeField.set('pass')"
+                             class="flex flex-col gap-1 group"
+                             [ngClass]="{ 'cursor-pointer': !isLoggedIn() }">
+                            <div class="flex items-center justify-between pr-1">
+                                <span class="text-[8px] text-emerald-900 group-hover:text-emerald-700 transition-colors uppercase truncate">ACCESS CODE</span>
+                                @if (!isLoggedIn()) {
+                                    <button (click)="$event.stopPropagation(); showPassword.set(!showPassword())" 
+                                            class="text-emerald-900/50 hover:text-emerald-500 transition-colors">
+                                        @if (showPassword()) {
+                                            <svg viewBox="0 0 24 24" class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                        } @else {
+                                            <svg viewBox="0 0 24 24" class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                                        }
+                                    </button>
+                                }
+                            </div>
+                            <div class="bg-emerald-950/20 border border-emerald-900/50 p-1.5 h-7 flex items-center transition-all overflow-hidden"
+                                 [ngClass]="{ 
+                                        'border-emerald-400 bg-emerald-900/30 shadow-[0_0_10px_rgba(52,211,153,0.1)]': activeField() === 'pass' && !isLoggedIn(),
+                                        'shake border-rose-500 bg-rose-900/20': isShaking() === 'pass'
+                                     }">
+                                <span class="tracking-widest whitespace-nowrap">{{(showPassword() ? password() : '*'.repeat(password().length))}}@if (activeField() === 'pass' && !isLoggedIn()) { <span class="animate-pulse">_</span> }</span>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Error Message -->
-                <div class="h-4 mt-1">
-                    @if (errorMessage()) {
-                        <div class="text-center text-rose-500 text-[10px] animate-pulse font-bold tracking-tighter">
-                            {{ errorMessage() }}
-                        </div>
-                    }
-                </div>
+                    <!-- Error Message -->
+                    <div class="h-4 mt-1">
+                        @if (errorMessage()) {
+                            <div class="text-center text-rose-500 text-[10px] animate-pulse font-bold tracking-tighter">
+                                {{ errorMessage() }}
+                            </div>
+                        }
+                    </div>
+                }
             </div>
 
             @if (!isLoggedIn()) {
@@ -121,17 +123,91 @@
                     }
                 </div>
             } @else {
-                <!-- Logged In View: Avatar and Settings (Lowered) -->
-                <div class="mt-8 pt-4 border-t border-emerald-900/20 flex flex-col items-center gap-4 animate-fade-in">
-                    <!-- Holographic Avatar -->
-                    <div class="w-16 h-16 bg-emerald-500/5 border-2 border-emerald-500/30 rounded-full flex items-center justify-center relative overflow-hidden shadow-[0_0_20px_rgba(16,185,129,0.1)]">
-                        <div class="w-10 h-10 bg-emerald-500/20 rounded-full absolute -bottom-2 blur-sm"></div>
-                        <div class="w-5 h-5 bg-emerald-500/20 rounded-full absolute top-2 blur-[1px]"></div>
-                        <!-- Scanline on Avatar -->
-                        <div class="absolute inset-0 bg-[linear-gradient(transparent_50%,rgba(16,185,129,0.1)_50%)] bg-[length:100%_2px]"></div>
-                        <div class="absolute inset-0 bg-gradient-to-t from-emerald-500/20 to-transparent"></div>
+                <!-- Logged In View Header: Tabs -->
+                <div class="mt-4 border-t border-emerald-900/20 pt-2 h-full flex flex-col">
+                    <div class="flex gap-2 mb-4">
+                        <button (click)="activeTab.set('profile'); sfx.play('pop')" 
+                                class="text-[8px] px-2 py-1 rounded border transition-all uppercase tracking-widest font-bold"
+                                [ngClass]="activeTab() === 'profile' ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'text-emerald-500/50 border-emerald-900/30 hover:text-emerald-400'">
+                            PROFILE
+                        </button>
+                        <button (click)="activeTab.set('audio'); sfx.play('pop')" 
+                                class="text-[8px] px-2 py-1 rounded border transition-all uppercase tracking-widest font-bold"
+                                [ngClass]="activeTab() === 'audio' ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'text-emerald-500/50 border-emerald-900/30 hover:text-emerald-400'">
+                            AUDIO
+                        </button>
+                    </div>
+
+                    <div class="animate-fade-in h-[170px] overflow-y-auto custom-scrollbar pr-1">
+                        @if (activeTab() === 'profile') {
+                            <!-- Profile Tab -->
+                            <div class="flex flex-col items-center gap-4 mt-2">
+                                <div class="w-16 h-16 bg-emerald-500/5 border-2 border-emerald-500/30 rounded-full flex items-center justify-center relative overflow-hidden shadow-[0_0_20px_rgba(16,185,129,0.1)]">
+                                    <div class="w-10 h-10 bg-emerald-500/20 rounded-full absolute -bottom-2 blur-sm"></div>
+                                    <div class="w-5 h-5 bg-emerald-500/20 rounded-full absolute top-2 blur-[1px]"></div>
+                                    <div class="absolute inset-0 bg-[linear-gradient(transparent_50%,rgba(16,185,129,0.1)_50%)] bg-[length:100%_2px]"></div>
+                                    <div class="absolute inset-0 bg-gradient-to-t from-emerald-500/20 to-transparent"></div>
+                                </div>
+                                <div class="text-[10px] text-emerald-500/70 tracking-widest uppercase font-bold">Trainer ID: {{username()}}</div>
+                            </div>
+                        } @else {
+                            <!-- Audio Tab -->
+                            <div class="flex flex-col gap-4 mt-2 px-2">
+                                <!-- UI SFX Volume -->
+                                <div class="flex flex-col gap-1.5 pl-2">
+                                    <span class="text-[7px] text-emerald-900 uppercase font-bold tracking-tighter">System UI Sound</span>
+                                    <div class="flex items-center gap-3 bg-emerald-950/10 p-2 px-4 rounded border border-emerald-900/20">
+                                        <div class="flex items-center gap-2 flex-grow">
+                                            <div class="text-emerald-500/50">
+                                                @if (audioSettings.uiVolume() === 0) {
+                                                    <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2V15H6L11 19V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                                                } @else {
+                                                    <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                                        <path d="M11 5L6 9H2V15H6L11 19V5z"/>
+                                                        @if (audioSettings.uiVolume() > 0.3) { <path d="M15.54 8.46a5 10 0 0 1 0 7.07"/> }
+                                                        @if (audioSettings.uiVolume() > 0.7) { <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/> }
+                                                    </svg>
+                                                }
+                                            </div>
+                                            <input type="range" 
+                                                   min="0" max="1" step="0.01" 
+                                                   [value]="audioSettings.uiVolume()" 
+                                                   (input)="onUiVolumeChange($event)"
+                                                   class="flex-grow h-1 bg-emerald-900/50 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Pokemon Cries Volume -->
+                                <div class="flex flex-col gap-1.5 pl-2">
+                                    <span class="text-[7px] text-emerald-900 uppercase font-bold tracking-tighter">Pokemon Vocalization</span>
+                                    <div class="flex items-center gap-3 bg-emerald-950/10 p-2 px-4 rounded border border-emerald-900/20">
+                                        <div class="flex items-center gap-2 flex-grow">
+                                            <div class="text-emerald-500/50">
+                                                @if (audioSettings.criesVolume() === 0) {
+                                                    <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2V15H6L11 19V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                                                } @else {
+                                                    <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                                        <path d="M11 5L6 9H2V15H6L11 19V5z"/>
+                                                        @if (audioSettings.criesVolume() > 0.3) { <path d="M15.54 8.46a5 10 0 0 1 0 7.07"/> }
+                                                        @if (audioSettings.criesVolume() > 0.7) { <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/> }
+                                                    </svg>
+                                                }
+                                            </div>
+                                            <input type="range" 
+                                                   min="0" max="1" step="0.01" 
+                                                   [value]="audioSettings.criesVolume()" 
+                                                   (input)="onCriesVolumeChange($event)"
+                                                   class="flex-grow h-1 bg-emerald-900/50 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
                     </div>
                 </div>
+                <!-- Empty space below -->
+                <div class="flex-1"></div>
             }
         </div>
     </div>

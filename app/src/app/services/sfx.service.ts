@@ -1,11 +1,15 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { ISfxService, SoundType } from './sfx.service.interface';
+import { IAudioSettingsService } from './audio-settings.service.interface';
 
 @Injectable({
   providedIn: 'root'
 })
 export class SfxService implements ISfxService {
+  private readonly settings = inject(IAudioSettingsService);
   private audioCtx: AudioContext | null = null;
+
+  private get volume() { return this.settings.uiVolume(); }
 
   private readonly soundStrategies: Record<SoundType, (ctx: AudioContext, now: number) => void> = {
     /** High-pitched ascending chime for success actions */
@@ -14,8 +18,8 @@ export class SfxService implements ISfxService {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(523.25, now);
       osc.frequency.exponentialRampToValueAtTime(1046.5, now + 0.1);
-      gain.gain.setValueAtTime(0.1, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+      gain.gain.setValueAtTime(0.1 * this.volume, now);
+      gain.gain.exponentialRampToValueAtTime(0.01 * this.volume, now + 0.6);
       this.startAndStop(osc, now, 0.6);
     },
 
@@ -25,8 +29,8 @@ export class SfxService implements ISfxService {
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(150, now);
       osc.frequency.linearRampToValueAtTime(100, now + 0.3);
-      gain.gain.setValueAtTime(0.1, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+      gain.gain.setValueAtTime(0.1 * this.volume, now);
+      gain.gain.exponentialRampToValueAtTime(0.01 * this.volume, now + 0.3);
       this.startAndStop(osc, now, 0.3);
     },
 
@@ -38,9 +42,9 @@ export class SfxService implements ISfxService {
       osc.frequency.setValueAtTime(659.25, now + 0.1);
       osc.frequency.setValueAtTime(783.99, now + 0.2);
       osc.frequency.setValueAtTime(1046.50, now + 0.3);
-      gain.gain.setValueAtTime(0.1, now);
-      gain.gain.linearRampToValueAtTime(0.2, now + 0.3);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 1.5);
+      gain.gain.setValueAtTime(0.1 * this.volume, now);
+      gain.gain.linearRampToValueAtTime(0.2 * this.volume, now + 0.3);
+      gain.gain.exponentialRampToValueAtTime(0.01 * this.volume, now + 1.5);
       this.startAndStop(osc, now, 1.5);
     },
 
@@ -51,9 +55,9 @@ export class SfxService implements ISfxService {
       [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98].forEach((freq, i) => {
         osc.frequency.setValueAtTime(freq, now + (i * 0.08));
       });
-      gain.gain.setValueAtTime(0.1, now);
-      gain.gain.linearRampToValueAtTime(0.15, now + 0.4);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 2.0);
+      gain.gain.setValueAtTime(0.1 * this.volume, now);
+      gain.gain.linearRampToValueAtTime(0.15 * this.volume, now + 0.4);
+      gain.gain.exponentialRampToValueAtTime(0.001 * this.volume, now + 2.0);
       this.startAndStop(osc, now, 2.0);
     },
 
@@ -63,8 +67,8 @@ export class SfxService implements ISfxService {
       osc.type = 'square';
       osc.frequency.setValueAtTime(400, now);
       osc.frequency.exponentialRampToValueAtTime(100, now + 0.05);
-      gain.gain.setValueAtTime(0.1, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      gain.gain.setValueAtTime(0.1 * this.volume, now);
+      gain.gain.exponentialRampToValueAtTime(0.001 * this.volume, now + 0.05);
       this.startAndStop(osc, now, 0.05);
     },
 
@@ -75,8 +79,8 @@ export class SfxService implements ISfxService {
       noise.frequency.setValueAtTime(1200, now);
       noise.frequency.exponentialRampToValueAtTime(400, now + 0.02);
       const clickGain = ctx.createGain();
-      clickGain.gain.setValueAtTime(0.05, now);
-      clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
+      clickGain.gain.setValueAtTime(0.05 * this.volume, now);
+      clickGain.gain.exponentialRampToValueAtTime(0.001 * this.volume, now + 0.02);
       noise.connect(clickGain);
       clickGain.connect(ctx.destination);
       noise.start(now);
@@ -85,8 +89,8 @@ export class SfxService implements ISfxService {
       const { osc, gain } = this.createNodes(ctx);
       osc.type = 'sine';
       osc.frequency.setValueAtTime(200, now);
-      gain.gain.setValueAtTime(0.05, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+      gain.gain.setValueAtTime(0.05 * this.volume, now);
+      gain.gain.exponentialRampToValueAtTime(0.001 * this.volume, now + 0.04);
       this.startAndStop(osc, now, 0.04);
     },
 
@@ -106,8 +110,8 @@ export class SfxService implements ISfxService {
       filter.frequency.exponentialRampToValueAtTime(100, now + 0.5);
       const gain = ctx.createGain();
       gain.gain.setValueAtTime(0, now);
-      gain.gain.linearRampToValueAtTime(0.2, now + 0.1);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+      gain.gain.linearRampToValueAtTime(0.2 * this.volume, now + 0.1);
+      gain.gain.exponentialRampToValueAtTime(0.01 * this.volume, now + 0.5);
       noise.connect(filter);
       filter.connect(gain);
       gain.connect(ctx.destination);
@@ -129,8 +133,8 @@ export class SfxService implements ISfxService {
       noiseFilter.type = 'highpass';
       noiseFilter.frequency.setValueAtTime(3000 * variation, now);
       const noiseGain = ctx.createGain();
-      noiseGain.gain.setValueAtTime(0.05, now);
-      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
+      noiseGain.gain.setValueAtTime(0.05 * this.volume, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001 * this.volume, now + 0.02);
       noiseSource.connect(noiseFilter);
       noiseFilter.connect(noiseGain);
       noiseGain.connect(ctx.destination);
@@ -139,8 +143,8 @@ export class SfxService implements ISfxService {
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(150 * variation, now);
       osc.frequency.exponentialRampToValueAtTime(50 * variation, now + 0.05);
-      gain.gain.setValueAtTime(0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      gain.gain.setValueAtTime(0.08 * this.volume, now);
+      gain.gain.exponentialRampToValueAtTime(0.001 * this.volume, now + 0.08);
       noiseSource.start(now);
       this.startAndStop(osc, now, 0.08);
     },
@@ -154,8 +158,8 @@ export class SfxService implements ISfxService {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(150, now);
       osc.frequency.exponentialRampToValueAtTime(60, now + 0.1);
-      gain.gain.setValueAtTime(0.2, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      gain.gain.setValueAtTime(0.2 * this.volume, now);
+      gain.gain.exponentialRampToValueAtTime(0.001 * this.volume, now + 0.1);
       osc.connect(filter);
       filter.connect(gain);
       gain.connect(ctx.destination);
@@ -175,8 +179,8 @@ export class SfxService implements ISfxService {
       filter.type = 'highpass';
       filter.frequency.setValueAtTime(5000, now);
       const noiseGain = ctx.createGain();
-      noiseGain.gain.setValueAtTime(0.05, now);
-      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      noiseGain.gain.setValueAtTime(0.05 * this.volume, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001 * this.volume, now + 0.05);
       noise.connect(filter);
       filter.connect(noiseGain);
       noiseGain.connect(ctx.destination);
@@ -187,8 +191,8 @@ export class SfxService implements ISfxService {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(1000, now);
       osc.frequency.exponentialRampToValueAtTime(50, now + 0.1);
-      gain.gain.setValueAtTime(0.1, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      gain.gain.setValueAtTime(0.1 * this.volume, now);
+      gain.gain.exponentialRampToValueAtTime(0.001 * this.volume, now + 0.1);
       this.startAndStop(osc, now, 0.1);
     },
 
@@ -198,8 +202,8 @@ export class SfxService implements ISfxService {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(400, now);
       osc.frequency.exponentialRampToValueAtTime(1200, now + 0.2);
-      gain.gain.setValueAtTime(0.1, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      gain.gain.setValueAtTime(0.1 * this.volume, now);
+      gain.gain.exponentialRampToValueAtTime(0.001 * this.volume, now + 0.2);
       this.startAndStop(osc, now, 0.2);
     },
 
@@ -209,8 +213,8 @@ export class SfxService implements ISfxService {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(1200, now);
       osc.frequency.exponentialRampToValueAtTime(400, now + 0.2);
-      gain.gain.setValueAtTime(0.1, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      gain.gain.setValueAtTime(0.1 * this.volume, now);
+      gain.gain.exponentialRampToValueAtTime(0.001 * this.volume, now + 0.2);
       this.startAndStop(osc, now, 0.2);
     }
   };
