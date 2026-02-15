@@ -53,12 +53,12 @@
         </app-right-screen>
 
 
-        <!-- External Face (Visible when Closed) -->
-        <app-cover-display 
-          class="absolute inset-0"
-          (onUnlock)="toggleOpen()">
-        </app-cover-display>
-
+              <!-- External Face (Visible when Closed) -->
+              <app-cover-display 
+                class="absolute inset-0"
+                [accessDeniedTrigger]="accessDeniedTrigger()"
+                (onUnlock)="toggleOpen()">
+              </app-cover-display>
       </div>
 
     </div>

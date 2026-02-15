@@ -31,6 +31,8 @@ export class PokedexShellComponent implements OnInit {
   offset = signal(0);
   limit = 15;
 
+  accessDeniedTrigger = signal(0);
+
   constructor() {
     effect(() => {
       if (this.authService.isLoggedIn()) {
@@ -97,7 +99,10 @@ export class PokedexShellComponent implements OnInit {
   }
 
   toggleOpen(): void {
-    if (!this.authService.isLoggedIn() && !this.isOpen()) return;
+    if (!this.authService.isLoggedIn() && !this.isOpen()) {
+      this.accessDeniedTrigger.update(v => v + 1);
+      return;
+    }
     this.setOpen(!this.isOpen());
   }
 
@@ -122,14 +127,11 @@ export class PokedexShellComponent implements OnInit {
   private dragStartY = 0;
   
   onMouseDown(event: MouseEvent | TouchEvent): void {
-    if (!this.authService.isLoggedIn() && !this.isOpen()) return;
     this.dragStartX = 'touches' in event ? event.touches[0].clientX : event.clientX;
     this.dragStartY = 'touches' in event ? event.touches[0].clientY : event.clientY;
   }
 
   onMouseUp(event: MouseEvent | TouchEvent): void {
-    if (!this.authService.isLoggedIn() && !this.isOpen()) return;
-    
     const endX = 'touches' in event ? event.changedTouches[0].clientX : event.clientX;
     const endY = 'touches' in event ? event.changedTouches[0].clientY : event.clientY;
     
@@ -137,7 +139,13 @@ export class PokedexShellComponent implements OnInit {
     const diffY = endY - this.dragStartY;
 
     if (Math.abs(diffX) > 80 && Math.abs(diffX) > Math.abs(diffY) * 2) {
-      if (diffX > 0 && !this.isOpen()) this.setOpen(true);
+      if (diffX > 0 && !this.isOpen()) {
+        if (!this.authService.isLoggedIn()) {
+          this.accessDeniedTrigger.update(v => v + 1);
+        } else {
+          this.setOpen(true);
+        }
+      }
       else if (diffX < 0 && this.isOpen()) this.setOpen(false);
     }
   }

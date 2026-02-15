@@ -28,7 +28,12 @@
         <div class="relative z-20 font-mono text-emerald-500 text-xs h-full flex flex-col justify-between py-1">
             <div>
                 <div class="text-center border-b border-emerald-900/30 pb-1 mb-2 tracking-widest font-bold h-4 overflow-hidden"
-                     [ngClass]="{ 'text-amber-400': mode() === 'register', 'text-emerald-400': mode() === 'login' && !isLoggedIn(), 'text-sky-400': isLoggedIn() }">
+                     [ngClass]="{ 
+                        'text-amber-400': mode() === 'register', 
+                        'text-emerald-400': mode() === 'login' && !isLoggedIn(), 
+                        'text-sky-400': isLoggedIn(),
+                        'shake': isNoticeShaking() 
+                     }">
                     {{ statusMessage() }}
                 </div>
                 
@@ -39,21 +44,38 @@
                          [ngClass]="{ 'cursor-pointer': !isLoggedIn() }">
                         <span class="text-[8px] text-emerald-900 group-hover:text-emerald-700 transition-colors uppercase truncate">TRAINER ID</span>
                         <div class="bg-emerald-950/20 border border-emerald-900/50 p-1.5 h-7 flex items-center transition-all overflow-hidden" 
-                             [ngClass]="{ 'border-emerald-400 bg-emerald-900/30 shadow-[0_0_10px_rgba(52,211,153,0.1)]': activeField() === 'user' && !isLoggedIn() }">
+                             [ngClass]="{ 
+                                'border-emerald-400 bg-emerald-900/30 shadow-[0_0_10px_rgba(52,211,153,0.1)]': activeField() === 'user' && !isLoggedIn(),
+                                'shake border-rose-500 bg-rose-900/20': isShaking() === 'user'
+                             }">
                             <span class="tracking-widest whitespace-nowrap">{{username()}}@if (activeField() === 'user' && !isLoggedIn()) { <span class="animate-pulse">_</span> }</span>
                         </div>
                     </div>
 
-                    <div (click)="!isLoggedIn() && activeField.set('pass')"
-                         class="flex flex-col gap-1 group"
-                         [ngClass]="{ 'cursor-pointer': !isLoggedIn() }">
-                        <span class="text-[8px] text-emerald-900 group-hover:text-emerald-700 transition-colors uppercase truncate">ACCESS CODE</span>
-                        <div class="bg-emerald-950/20 border border-emerald-900/50 p-1.5 h-7 flex items-center transition-all overflow-hidden"
-                             [ngClass]="{ 'border-emerald-400 bg-emerald-900/30 shadow-[0_0_10px_rgba(52,211,153,0.1)]': activeField() === 'pass' && !isLoggedIn() }">
-                            <span class="tracking-widest whitespace-nowrap">{{isLoggedIn() ? '********' : '*'.repeat(password().length)}}@if (activeField() === 'pass' && !isLoggedIn()) { <span class="animate-pulse">_</span> }</span>
-                        </div>
-                    </div>
-                </div>
+                                    <div (click)="!isLoggedIn() && activeField.set('pass')"
+                                         class="flex flex-col gap-1 group"
+                                         [ngClass]="{ 'cursor-pointer': !isLoggedIn() }">
+                                        <div class="flex items-center justify-between pr-1">
+                                            <span class="text-[8px] text-emerald-900 group-hover:text-emerald-700 transition-colors uppercase truncate">ACCESS CODE</span>
+                                            @if (!isLoggedIn()) {
+                                                <button (click)="$event.stopPropagation(); showPassword.set(!showPassword())" 
+                                                        class="text-emerald-900/50 hover:text-emerald-500 transition-colors">
+                                                    @if (showPassword()) {
+                                                        <svg viewBox="0 0 24 24" class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                                    } @else {
+                                                        <svg viewBox="0 0 24 24" class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                                                    }
+                                                </button>
+                                            }
+                                        </div>
+                                        <div class="bg-emerald-950/20 border border-emerald-900/50 p-1.5 h-7 flex items-center transition-all overflow-hidden"
+                                             [ngClass]="{ 
+                                                    'border-emerald-400 bg-emerald-900/30 shadow-[0_0_10px_rgba(52,211,153,0.1)]': activeField() === 'pass' && !isLoggedIn(),
+                                                    'shake border-rose-500 bg-rose-900/20': isShaking() === 'pass'
+                                                 }">
+                                            <span class="tracking-widest whitespace-nowrap">{{isLoggedIn() ? '********' : (showPassword() ? password() : '*'.repeat(password().length))}}@if (activeField() === 'pass' && !isLoggedIn()) { <span class="animate-pulse">_</span> }</span>
+                                        </div>
+                                    </div>                </div>
 
                 <!-- Error Message -->
                 <div class="h-4 mt-1">
@@ -75,7 +97,8 @@
                             {{k}}
                         </button>
                     }
-                    <button (click)="handleKeyPress('DEL')" class="bg-rose-950/20 border border-rose-900/50 text-rose-500 text-[8px] h-5 rounded col-span-2 hover:bg-rose-500 hover:text-white transition-all">DEL</button>
+                    <button (click)="handleKeyPress('DEL')" class="bg-rose-950/20 border border-rose-900/50 text-rose-500 text-[8px] h-5 rounded col-span-1 hover:bg-rose-500 hover:text-white transition-all">DEL</button>
+                    <button (click)="toggleField()" class="bg-sky-950/20 border border-sky-900/50 text-sky-500 text-[8px] h-5 rounded col-span-1 hover:bg-sky-500 hover:text-white transition-all">TAB</button>
                     
                     @if (mode() === 'login') {
                         <button (click)="handleAction()" 
@@ -85,11 +108,13 @@
                         </button>
                     } @else {
                         <button (click)="handleAction()" 
-                                class="bg-amber-600 text-slate-950 font-bold text-[8px] h-5 rounded col-span-2 hover:bg-amber-400 transition-all uppercase tracking-wider">
+                                class="bg-amber-600 text-slate-950 font-bold text-[8px] h-5 rounded col-span-2 hover:bg-amber-400 transition-all uppercase tracking-wider"
+                                [class.shake]="isNoticeShaking()">
                             CREATE ID
                         </button>
                         <button (click)="cancelRegister()" 
-                                class="bg-slate-800 text-emerald-400 font-bold text-[8px] h-5 rounded col-span-2 hover:bg-slate-700 transition-all uppercase tracking-wider">
+                                class="bg-slate-800 text-emerald-400 font-bold text-[8px] h-5 rounded col-span-2 hover:bg-slate-700 transition-all uppercase tracking-wider"
+                                [class.shake]="isNoticeShaking()">
                             CANCEL
                         </button>
                     }
