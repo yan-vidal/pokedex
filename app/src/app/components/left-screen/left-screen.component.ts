@@ -28,10 +28,17 @@ export class LeftScreenComponent {
   displayMode = signal<'2d' | '3d'>('3d');
   activeTab = signal<number>(0);
   tabs = ['BIOS', 'STATS', 'MOVES', 'DATA'];
+  isLargeIndicatorFlashing = signal(false);
 
   changeTheme(theme: PokedexTheme) {
     this.sfx.play('pop');
     this.themeService.setTheme(theme);
+  }
+
+  triggerLightSweep() {
+    this.sfx.play('pop');
+    this.isLargeIndicatorFlashing.set(true);
+    setTimeout(() => this.isLargeIndicatorFlashing.set(false), 500);
   }
   
   // Joystick State
