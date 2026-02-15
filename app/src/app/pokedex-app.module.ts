@@ -13,6 +13,8 @@ import { ISfxService } from "./services/sfx.service.interface";
 import { SfxService } from "./services/sfx.service";
 import { IAudioSettingsService } from "./services/audio-settings.service.interface";
 import { AudioSettingsService } from "./services/audio-settings.service";
+import { ICryAudioService } from "./services/cry-audio.service.interface";
+import { CryAudioService } from "./services/cry-audio.service";
 import { authInterceptor } from "./interceptors/auth.interceptor";
 
 @NgModule({
@@ -26,7 +28,8 @@ import { authInterceptor } from "./interceptors/auth.interceptor";
     provideHttpClient(withInterceptors([authInterceptor])),
     { provide: IAuthService, useClass: AuthService },
     { provide: ISfxService, useClass: SfxService },
-    { provide: IAudioSettingsService, useClass: AudioSettingsService }
+    { provide: IAudioSettingsService, useClass: AudioSettingsService },
+    { provide: ICryAudioService, useClass: CryAudioService }
   ],
   declarations: [
     PokedexAppComponent,

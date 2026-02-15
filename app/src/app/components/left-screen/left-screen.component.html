@@ -235,8 +235,8 @@
           </svg>
         </button>
         <div class="flex flex-col gap-1">
-          <div class="w-8 h-1 bg-slate-800 rounded-full transition-transform" [class.vibrate-bar]="isPlaying()"></div>
-          <div class="w-8 h-1 bg-slate-800 rounded-full transition-transform" [class.vibrate-bar]="isPlaying()"></div>
+          <div class="w-8 h-1 bg-slate-800 rounded-full transition-transform" [class.vibrate-bar]="cryAudio.isPlaying()"></div>
+          <div class="w-8 h-1 bg-slate-800 rounded-full transition-transform" [class.vibrate-bar]="cryAudio.isPlaying()"></div>
         </div>
       </div>
     </div>
@@ -264,11 +264,11 @@
       <div (click)="playCry()" 
            class="w-24 h-12 bg-emerald-500/90 rounded border-2 border-slate-800 shadow-[inset_0_0_10px_rgba(0,0,0,0.5)] flex items-center justify-center relative overflow-hidden cursor-pointer active:scale-95 transition-transform -translate-y-1 mx-auto">
         <!-- Scanlines -->
-        <div class="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.1)_50%)] z-10 pointer-events-none bg-[length:100%_2px]"></div>
+        <div class="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.15)_50%)] z-10 pointer-events-none bg-[length:100%_2px]"></div>
         
-        @if (isPlaying()) {
+        @if (cryAudio.isPlaying()) {
           <div class="flex items-end gap-1 h-6 z-20">
-            @for (height of barHeights(); track $index) {
+            @for (height of cryAudio.barHeights(); track $index) {
               <div class="w-1 bg-slate-900 rounded-full transition-all duration-75" [style.height.%]="height"></div>
             }
           </div>
