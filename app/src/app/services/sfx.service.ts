@@ -9,7 +9,9 @@ export class SfxService implements ISfxService {
   private readonly settings = inject(IAudioSettingsService);
   private audioCtx: AudioContext | null = null;
 
-  private get volume() { return this.settings.uiVolume(); }
+  private get volume() { 
+    return Math.max(0.0001, this.settings.uiVolume()); 
+  }
 
   private readonly soundStrategies: Record<SoundType, (ctx: AudioContext, now: number) => void> = {
     /** High-pitched ascending chime for success actions */
