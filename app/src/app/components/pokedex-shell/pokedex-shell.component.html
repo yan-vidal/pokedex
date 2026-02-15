@@ -16,7 +16,7 @@
 
       <!-- Left Screen -->
       <app-left-screen 
-        class="z-10"
+        class="z-[60]"
         [pokemon]="selectedPokemon()" 
         [viewMode]="viewMode()"
         [isOpen]="isOpen()">
@@ -38,7 +38,7 @@
 
       <!-- Right Screen (rotating) -->
       <div 
-        class="relative w-80 h-[497px] mt-[23px] transition-all duration-700 origin-left"
+        class="relative w-80 h-[497px] mt-[23px] transition-all duration-700 origin-left pointer-events-none"
         style="transform-style: preserve-3d;"
         [style.transform]="isOpen() ? 'rotateY(0deg)' : 'rotateY(-180deg) translateX(5px)'"
         [class.z-30]="isOpen()"
@@ -47,7 +47,7 @@
 
         <!-- Internal Face (Visible when Open) -->
         <app-right-screen 
-          class="absolute inset-0"
+          class="absolute inset-0 pointer-events-auto"
           [pokemons]="pokemons()"
           [selectedPokemon]="selectedPokemon()"
           [isOpen]="isOpen()"
