@@ -98,7 +98,7 @@
             </div>
           }
 
-          <div class="grid grid-cols-5 gap-1 pt-1" [class.pointer-events-none]="isLoading()" [class.opacity-50]="isLoading()">
+          <div class="grid grid-cols-5 gap-1 pt-1 pl-1 pb-1" [class.pointer-events-none]="isLoading()" [class.opacity-50]="isLoading()">
             @for (pk of pokemons(); track pk.name) {
               <button 
                 (click)="sfx.play('click'); onSelect.emit(pk.name)"
