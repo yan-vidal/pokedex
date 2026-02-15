@@ -104,10 +104,12 @@
 .control-bar {
   @apply fixed bottom-2 left-1/2 -translate-x-1/2 flex items-center justify-center gap-6 z-[100];
 }
+
 .control-btn {
-  @apply w-10 h-10 rounded-full bg-slate-800 border-2 border-slate-700 text-slate-400 
-         flex items-center justify-center transition-all hover:bg-slate-700 hover:text-white 
-         active:scale-90 shadow-lg;
-  &.primary { @apply w-12 h-12 bg-red-600 border-red-500 text-white hover:bg-red-500; }
-  svg { @apply w-5 h-5; }
+  &.primary {
+    background-color: var(--pokedex-primary);
+    border-color: var(--pokedex-dark);
+    @apply w-12 h-12 text-white;
+    &:hover { filter: brightness(1.1); }
+  }
 }

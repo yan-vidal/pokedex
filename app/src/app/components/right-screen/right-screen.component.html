@@ -1,14 +1,14 @@
-<div class="absolute inset-0 overflow-hidden rounded-r-2xl shadow-xl">
+<div class="absolute inset-0 overflow-hidden rounded-2xl shadow-xl">
     
     <!-- Background Layer with Clip-Path -->
     <div class="absolute inset-0 pointer-events-none z-0"
          [style.background-color]="'var(--pokedex-primary)'"
-         style="clip-path: path('M 0 0 Q 310 0, 320 85 L 320 520 L 0 520 Z');">
+         style="clip-path: path('M 0 484 Q 0 500, 16 500 L 304 500 Q 320 500, 320 484 L 320 85 Q 310 0, 16 0 Q 0 0, 0 16 Z');">
     </div>
 
     <!-- 3D Border Overlay -->
-    <svg class="absolute inset-0 w-full h-full pointer-events-none z-50" viewBox="0 0 320 520" preserveAspectRatio="none">
-      <path d="M 0 0 Q 310 0, 320 85 L 320 520 L 0 520 Z" 
+    <svg class="absolute inset-0 w-full h-full pointer-events-none z-50" viewBox="0 0 320 500" preserveAspectRatio="none" style="overflow: visible;">
+      <path d="M 0 484 Q 0 500, 16 500 L 304 500 Q 320 500, 320 484 L 320 85 Q 310 0, 16 0 Q 0 0, 0 16 Z" 
             fill="none" 
             stroke="var(--pokedex-dark)" 
             stroke-width="4" />
@@ -99,7 +99,7 @@
             </div>
           }
 
-          <div class="grid grid-cols-5 gap-1 pt-1 pl-1 pb-1" [class.pointer-events-none]="isLoading()" [class.opacity-50]="isLoading()">
+          <div class="grid grid-cols-5 gap-1 pt-1 pl-1 pb-2" [class.pointer-events-none]="isLoading()" [class.opacity-50]="isLoading()">
             @for (pk of pokemons(); track pk.name) {
               <button 
                 (click)="sfx.play('click'); onSelect.emit(pk.name)"

@@ -3,6 +3,8 @@
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
+  border-radius: 1rem;
+  overflow: hidden;
 }
 
 @keyframes crt-off {

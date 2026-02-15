@@ -6,6 +6,7 @@ interface ThemeColors {
   primary: string;
   dark: string;
   light: string;
+  accent: string;
 }
 
 @Injectable({
@@ -18,19 +19,22 @@ export class ThemeService {
 
   private readonly themes: Record<PokedexTheme, ThemeColors> = {
     red: {
-      primary: '#dc2626', // bg-red-600
-      dark: '#991b1b',    // border-red-800
-      light: '#fca5a5'    // highlight
+      primary: '#dc2626',
+      dark: '#991b1b',
+      light: '#fca5a5',
+      accent: '#FFD150' // Yellow accent
     },
     yellow: {
       primary: '#FFD150', 
       dark: '#b29238',    
-      light: '#ffe08c'
+      light: '#ffe08c',
+      accent: '#dc2626' // Red accent
     },
     green: {
       primary: '#41A67E', 
       dark: '#2d7a5a',    
-      light: '#7ed4b5'
+      light: '#7ed4b5',
+      accent: '#FFD150' // Keep yellow
     }
   };
 
@@ -43,6 +47,7 @@ export class ThemeService {
       root.style.setProperty('--pokedex-primary', colors.primary);
       root.style.setProperty('--pokedex-dark', colors.dark);
       root.style.setProperty('--pokedex-light', colors.light);
+      root.style.setProperty('--pokedex-accent', colors.accent);
       
       localStorage.setItem(this.THEME_KEY, this.currentTheme());
     });
