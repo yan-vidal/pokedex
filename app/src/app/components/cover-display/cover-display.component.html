@@ -11,34 +11,59 @@
         stroke-width="3" />
 </svg>
 
-<div class="absolute inset-0 flex flex-col p-6 items-center justify-center pt-24 overflow-hidden z-10">
+<div class="absolute inset-0 flex flex-col p-6 items-center justify-center pt-24 overflow-hidden z-10 pointer-events-none">
     
     <!-- Triangular Decoration -->
     <div class="absolute top-6 right-4 w-0 h-0 border-l-[40px] border-l-transparent border-b-[40px] border-r-[40px] border-r-transparent rotate-45 opacity-80 translate-x-8 -translate-y-4"
          [style.border-bottom-color]="'var(--pokedex-accent)'"></div>
 
     <!-- LOGIN / REGISTRATION AREA -->
-    <div class="w-full h-100 bg-slate-950 rounded-lg border-8 border-slate-800 p-4 shadow-[0_0_30px_rgba(0,0,0,0.6)] relative overflow-hidden -mt-8 pointer-events-auto">
-        <!-- Scanline effect (subtle) -->
-        <div class="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.15)_50%)] z-10 pointer-events-none bg-[length:100%_4px]"></div>
+    <div class="w-full h-100 rounded-xl border-8 p-4 shadow-[0_0_30px_rgba(0,0,0,0.4),inset_0_0_15px_rgba(0,0,0,0.8)] relative overflow-hidden -mt-8 pointer-events-auto transition-colors"
+         [style.background-color]="'var(--screen-bg)'"
+         [style.border-color]="'var(--pokedex-dark)'">
+        
+        <!-- Mode Toggle (Inside Visor) -->
+        <button (click)="themeService.toggleScreenMode(); sfx.play('pop')" 
+                class="absolute top-2 left-2 z-40 p-1 rounded border transition-all hover:bg-white/10 group"
+                [style.border-color]="'color-mix(in srgb, var(--screen-text), transparent 40%)'"
+                title="Toggle Retro/Dark Mode">
+          @if (themeService.screenMode() === 'dark') {
+            <svg viewBox="0 0 24 24" class="w-2.5 h-2.5" [style.color]="'var(--screen-text)'" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          } @else {
+            <svg viewBox="0 0 24 24" class="w-2.5 h-2.5" [style.color]="'var(--screen-text)'" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+          }
+        </button>
+
+        <!-- Digital Clock (Top Center) -->
+        <div class="absolute top-2 left-1/2 -translate-x-1/2 z-40 font-mono text-[10px] tracking-widest font-black pointer-events-none"
+             [style.color]="'var(--screen-text)'"
+             style="opacity: 0.6;">
+            {{ currentTime() }}
+        </div>
+
+        <!-- Scanline effect (Uniform opacity) -->
+        <div class="absolute inset-0 z-10 pointer-events-none"
+             [style.background]="'repeating-linear-gradient(0deg, var(--screen-scanline), var(--screen-scanline) 1px, transparent 1px, transparent 4px)'"></div>
         
         <!-- Logout Button (Inside Visor) -->
         @if (isLoggedIn()) {
             <button (click)="logout()" 
-                    class="absolute top-2 right-2 z-30 bg-red-500/10 border border-red-500/50 text-red-400 text-[8px] px-2 py-0.5 rounded hover:bg-red-500 hover:text-white transition-all uppercase tracking-widest font-bold backdrop-blur-sm">
+                    class="absolute top-2 right-2 z-30 border-2 text-[8px] px-2 py-0.5 rounded transition-all uppercase tracking-widest font-black backdrop-blur-sm"
+                    [style.border-color]="'var(--screen-text)'"
+                    [style.color]="'var(--screen-text)'"
+                    [style.background-color]="'transparent'"
+                    onmouseover="this.style.backgroundColor='var(--screen-text)'; this.style.color='var(--screen-bg)'"
+                    onmouseout="this.style.backgroundColor='transparent'; this.style.color='var(--screen-text)'">
                 LOGOUT
             </button>
         }
 
-        <div class="relative z-20 font-mono text-emerald-500 text-xs h-full flex flex-col py-1">
+        <div class="relative z-20 font-mono text-xs h-full flex flex-col py-1"
+             [style.color]="'var(--screen-text)'">
             <div>
-                <div class="text-center border-b border-emerald-900/30 pb-1 mb-2 tracking-widest font-bold h-4 overflow-hidden"
-                     [ngClass]="{ 
-                        'text-amber-400': mode() === 'register', 
-                        'text-emerald-400': mode() === 'login' && !isLoggedIn(), 
-                        'text-sky-400': isLoggedIn(),
-                        'shake': isNoticeShaking() 
-                     }">
+                <div class="text-center border-b pb-1 mb-2 tracking-widest font-bold h-4 overflow-hidden"
+                     [style.border-bottom-color]="'rgba(0,0,0,0.1)'"
+                     [ngClass]="{ 'shake': isNoticeShaking() }">
                     {{ statusMessage() }}
                 </div>
                 
@@ -48,13 +73,15 @@
                         <div (click)="!isLoggedIn() && activeField.set('user')"
                              class="flex flex-col gap-1 group"
                              [ngClass]="{ 'cursor-pointer': !isLoggedIn() }">
-                            <span class="text-[8px] text-emerald-900 group-hover:text-emerald-700 transition-colors uppercase truncate">TRAINER ID</span>
-                            <div class="bg-emerald-950/20 border border-emerald-900/50 p-1.5 h-7 flex items-center transition-all overflow-hidden" 
+                            <span class="text-[10px] opacity-60 group-hover:opacity-100 transition-colors uppercase truncate font-black">TRAINER ID</span>
+                            <div class="border p-1.5 h-7 flex items-center transition-all overflow-hidden" 
+                                 [style.background-color]="'rgba(0,0,0,0.05)'"
+                                 [style.border-color]="activeField() === 'user' ? 'var(--screen-text)' : 'rgba(0,0,0,0.2)'"
+                                 [style.box-shadow]="activeField() === 'user' && !isLoggedIn() ? '0 0 10px color-mix(in srgb, var(--screen-text), transparent 80%)' : 'none'"
                                  [ngClass]="{ 
-                                    'border-emerald-400 bg-emerald-900/30 shadow-[0_0_10px_rgba(52,211,153,0.1)]': activeField() === 'user' && !isLoggedIn(),
                                     'shake border-rose-500 bg-rose-900/20': isShaking() === 'user'
                                  }">
-                                <span class="tracking-widest whitespace-nowrap">{{username()}}@if (activeField() === 'user' && !isLoggedIn()) { <span class="animate-pulse">_</span> }</span>
+                                <span class="tracking-widest whitespace-nowrap font-black text-[10px]">{{username()}}@if (activeField() === 'user' && !isLoggedIn()) { <span class="animate-pulse">_</span> }</span>
                             </div>
                         </div>
 
@@ -62,10 +89,10 @@
                              class="flex flex-col gap-1 group"
                              [ngClass]="{ 'cursor-pointer': !isLoggedIn() }">
                             <div class="flex items-center justify-between pr-1">
-                                <span class="text-[8px] text-emerald-900 group-hover:text-emerald-700 transition-colors uppercase truncate">ACCESS CODE</span>
+                                <span class="text-[10px] opacity-60 group-hover:opacity-100 transition-colors uppercase truncate font-black">ACCESS CODE</span>
                                 @if (!isLoggedIn()) {
                                     <button (click)="$event.stopPropagation(); showPassword.set(!showPassword())" 
-                                            class="text-emerald-900/50 hover:text-emerald-500 transition-colors">
+                                            class="opacity-40 hover:opacity-100 transition-colors">
                                         @if (showPassword()) {
                                             <svg viewBox="0 0 24 24" class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                         } @else {
@@ -74,12 +101,14 @@
                                     </button>
                                 }
                             </div>
-                            <div class="bg-emerald-950/20 border border-emerald-900/50 p-1.5 h-7 flex items-center transition-all overflow-hidden"
+                            <div class="border p-1.5 h-7 flex items-center transition-all overflow-hidden"
+                                 [style.background-color]="'rgba(0,0,0,0.05)'"
+                                 [style.border-color]="activeField() === 'pass' ? 'var(--screen-text)' : 'rgba(0,0,0,0.2)'"
+                                 [style.box-shadow]="activeField() === 'pass' && !isLoggedIn() ? '0 0 10px color-mix(in srgb, var(--screen-text), transparent 80%)' : 'none'"
                                  [ngClass]="{ 
-                                        'border-emerald-400 bg-emerald-900/30 shadow-[0_0_10px_rgba(52,211,153,0.1)]': activeField() === 'pass' && !isLoggedIn(),
                                         'shake border-rose-500 bg-rose-900/20': isShaking() === 'pass'
                                      }">
-                                <span class="tracking-widest whitespace-nowrap">{{(showPassword() ? password() : '*'.repeat(password().length))}}@if (activeField() === 'pass' && !isLoggedIn()) { <span class="animate-pulse">_</span> }</span>
+                                <span class="tracking-widest whitespace-nowrap font-black text-[10px]">{{(showPassword() ? password() : '*'.repeat(password().length))}}@if (activeField() === 'pass' && !isLoggedIn()) { <span class="animate-pulse">_</span> }</span>
                             </div>
                         </div>
                     </div>
@@ -97,31 +126,48 @@
 
             @if (!isLoggedIn()) {
                 <!-- Touch Keyboard -->
-                <div class="grid grid-cols-6 gap-1 pt-1 border-t border-emerald-950">
+                <div class="grid grid-cols-6 gap-1 pt-1 border-t-2" [style.border-top-color]="'rgba(0,0,0,0.2)'">
                     @for (k of keyboardKeys; track k) {
                         <button (click)="handleKeyPress(k)"
                                 [disabled]="isLoading()"
-                                class="bg-slate-900/50 border border-slate-800 text-emerald-600 text-[8px] h-5 rounded hover:bg-emerald-500 hover:text-slate-950 active:scale-95 transition-all disabled:opacity-30">
+                                class="border-1 text-[10px] font-black h-6 rounded hover:opacity-80 active:scale-95 transition-all disabled:opacity-30"
+                                [style.background-color]="'var(--screen-button-bg)'"
+                                [style.border-color]="'var(--screen-text)'"
+                                [style.color]="'var(--screen-text)'">
                             {{k}}
                         </button>
                     }
-                    <button (click)="handleKeyPress('DEL')" class="bg-rose-950/20 border border-rose-900/50 text-rose-500 text-[8px] h-5 rounded col-span-1 hover:bg-rose-500 hover:text-white transition-all">DEL</button>
-                    <button (click)="toggleField()" class="bg-sky-950/20 border border-sky-900/50 text-sky-500 text-[8px] h-5 rounded col-span-1 hover:bg-sky-500 hover:text-white transition-all">TAB</button>
+                    <button (click)="handleKeyPress('DEL')" 
+                            class="border text-[10px] font-black h-6 rounded hover:opacity-80 active:scale-95 transition-all"
+                            [style.background-color]="'var(--screen-button-bg)'"
+                            [style.border-color]="'var(--screen-text)'"
+                            [style.color]="'var(--screen-text)'">DEL</button>
+                    <button (click)="toggleField()" 
+                            class="border text-[10px] font-black h-6 rounded hover:opacity-80 active:scale-95 transition-all"
+                            [style.background-color]="'var(--screen-button-bg)'"
+                            [style.border-color]="'var(--screen-text)'"
+                            [style.color]="'var(--screen-text)'">TAB</button>
                     
                     @if (mode() === 'login') {
                         <button (click)="handleAction()" 
                                 [disabled]="isLoading()"
-                                class="bg-emerald-600 text-slate-950 font-bold text-[8px] h-5 rounded col-span-4 hover:bg-emerald-400 active:scale-[0.98] transition-all uppercase tracking-wider disabled:opacity-50">
+                                class="font-black text-[10px] h-6 rounded col-span-4 border-2 border-black/20 hover:opacity-80 active:scale-[0.98] transition-all uppercase tracking-wider disabled:opacity-50"
+                                [style.background-color]="'var(--screen-text)'"
+                                [style.color]="'var(--screen-bg)'">
                             {{ isLoading() ? '...' : 'Verify Identity' }}
                         </button>
                     } @else {
                         <button (click)="handleAction()" 
-                                class="bg-amber-600 text-slate-950 font-bold text-[8px] h-5 rounded col-span-2 hover:bg-amber-400 transition-all uppercase tracking-wider"
+                                class="font-black text-[9px] h-6 rounded col-span-2 border-2 border-black/20 hover:opacity-80 transition-all uppercase tracking-wider"
+                                [style.background-color]="'var(--screen-text)'"
+                                [style.color]="'var(--screen-bg)'"
                                 [class.shake]="isNoticeShaking()">
                             CREATE ID
                         </button>
                         <button (click)="cancelRegister()" 
-                                class="bg-slate-800 text-emerald-400 font-bold text-[8px] h-5 rounded col-span-2 hover:bg-slate-700 transition-all uppercase tracking-wider"
+                                class="font-black text-[9px] h-6 rounded col-span-2 border-2 border-black/20 hover:opacity-80 transition-all uppercase tracking-wider"
+                                [style.background-color]="'var(--screen-bg)'"
+                                [style.color]="'var(--screen-text)'"
                                 [class.shake]="isNoticeShaking()">
                             CANCEL
                         </button>
@@ -129,45 +175,56 @@
                 </div>
             } @else {
                 <!-- Logged In View Header: Tabs -->
-                <div class="mt-4 border-t border-emerald-900/20 pt-2 h-full flex flex-col">
+                <div class="mt-4 border-t-2 pt-2 h-full flex flex-col" [style.border-top-color]="'rgba(0,0,0,0.2)'">
                     <div class="flex gap-2 mb-4">
                         <button (click)="activeTab.set('profile'); sfx.play('pop')" 
-                                class="text-[8px] px-2 py-1 rounded border transition-all uppercase tracking-widest font-bold"
-                                [ngClass]="activeTab() === 'profile' ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'text-emerald-500/50 border-emerald-900/30 hover:text-emerald-400'">
+                                class="text-[10px] px-3 py-1.5 rounded border-2 transition-all uppercase tracking-widest font-black"
+                                [style.border-color]="'var(--screen-text)'"
+                                [style.background-color]="activeTab() === 'profile' ? 'var(--screen-text)' : 'transparent'"
+                                [style.color]="activeTab() === 'profile' ? 'var(--screen-bg)' : 'var(--screen-text)'"
+                                [class.opacity-50]="activeTab() !== 'profile'">
                             PROFILE
                         </button>
                         <button (click)="activeTab.set('audio'); sfx.play('pop')" 
-                                class="text-[8px] px-2 py-1 rounded border transition-all uppercase tracking-widest font-bold"
-                                [ngClass]="activeTab() === 'audio' ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'text-emerald-500/50 border-emerald-900/30 hover:text-emerald-400'">
+                                class="text-[10px] px-3 py-1.5 rounded border-2 transition-all uppercase tracking-widest font-black"
+                                [style.border-color]="'var(--screen-text)'"
+                                [style.background-color]="activeTab() === 'audio' ? 'var(--screen-text)' : 'transparent'"
+                                [style.color]="activeTab() === 'audio' ? 'var(--screen-bg)' : 'var(--screen-text)'"
+                                [class.opacity-50]="activeTab() !== 'audio'">
                             AUDIO
                         </button>
                     </div>
 
-                    <div class="animate-fade-in h-[170px] overflow-y-auto custom-scrollbar pr-1">
+                    <div class="animate-fade-in h-[191px] overflow-y-auto custom-scrollbar pr-1">
                         @if (activeTab() === 'profile') {
                             <!-- Profile Tab -->
                             <div class="flex flex-col items-center gap-4 mt-2">
-                                <div class="w-16 h-16 bg-emerald-500/5 border-2 border-emerald-500/30 rounded-full flex items-center justify-center relative overflow-hidden shadow-[0_0_20px_rgba(16,185,129,0.1)]">
-                                    <div class="w-10 h-10 bg-emerald-500/20 rounded-full absolute -bottom-2 blur-sm"></div>
-                                    <div class="w-5 h-5 bg-emerald-500/20 rounded-full absolute top-2 blur-[1px]"></div>
-                                    <div class="absolute inset-0 bg-[linear-gradient(transparent_50%,rgba(16,185,129,0.1)_50%)] bg-[length:100%_2px]"></div>
-                                    <div class="absolute inset-0 bg-gradient-to-t from-emerald-500/20 to-transparent"></div>
+                                <div class="w-16 h-16 rounded-full flex items-center justify-center relative overflow-hidden border-2 transition-all"
+                                     [style.border-color]="'color-mix(in srgb, var(--screen-text), transparent 70%)'"
+                                     [style.background-color]="'color-mix(in srgb, var(--screen-text), transparent 95%)'"
+                                     [style.box-shadow]="'0 0 15px color-mix(in srgb, var(--screen-text), transparent 85%)'">
+                                    <div class="w-10 h-10 rounded-full absolute -bottom-2 blur-sm" [style.background-color]="'color-mix(in srgb, var(--screen-text), transparent 80%)'"></div>
+                                    <div class="w-5 h-5 rounded-full absolute top-2 blur-[1px]" [style.background-color]="'color-mix(in srgb, var(--screen-text), transparent 80%)'"></div>
+                                    <div class="absolute inset-0 bg-[length:100%_2px]" [style.background]="'repeating-linear-gradient(transparent, transparent 1px, color-mix(in srgb, var(--screen-text), transparent 90%) 1px, color-mix(in srgb, var(--screen-text), transparent 90%) 2px)'"></div>
+                                    <div class="absolute inset-0 bg-gradient-to-t from-transparent to-transparent" [style.background-image]="'linear-gradient(to top, color-mix(in srgb, var(--screen-text), transparent 80%), transparent)'"></div>
                                 </div>
-                                <div class="text-[10px] text-emerald-500/70 tracking-widest uppercase font-bold">Trainer ID: {{username()}}</div>
+                                <div class="text-[10px] tracking-widest uppercase font-black" [style.color]="'var(--screen-text)'" style="opacity: 0.8;">Trainer ID: {{username()}}</div>
                             </div>
                         } @else {
                             <!-- Audio Tab -->
                             <div class="flex flex-col gap-4 mt-2 px-2">
                                 <!-- UI SFX Volume -->
                                 <div class="flex flex-col gap-1.5 pl-2">
-                                    <span class="text-[7px] text-emerald-900 uppercase font-bold tracking-tighter">System UI Sound</span>
-                                    <div class="flex items-center gap-3 bg-emerald-950/10 p-2 px-4 rounded border border-emerald-900/20"
+                                    <span class="text-[10px] uppercase font-black tracking-tighter" [style.color]="'var(--screen-text)'" style="opacity: 0.8;">System UI Sound</span>
+                                    <div class="flex items-center gap-3 p-2 px-4 rounded border-2"
+                                         [style.background-color]="'rgba(0,0,0,0.05)'"
+                                         [style.border-color]="'color-mix(in srgb, var(--screen-text), transparent 90%)'"
                                          (mousedown)="$event.stopPropagation()"
                                          (touchstart)="$event.stopPropagation()"
                                          (mouseup)="$event.stopPropagation()"
                                          (touchend)="$event.stopPropagation()">
                                         <div class="flex items-center gap-2 flex-grow">
-                                            <div class="text-emerald-500/50">
+                                            <div [style.color]="'var(--screen-text)'" style="opacity: 0.6;">
                                                 @if (audioSettings.uiVolume() === 0) {
                                                     <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2V15H6L11 19V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
                                                 } @else {
@@ -184,21 +241,23 @@
                                                    (input)="onUiVolumeChange($event)"
                                                    (pointerdown)="onSliderPointerDown($event)"
                                                    (pointerup)="onSliderPointerUp($event)"
-                                                   class="flex-grow h-1 bg-emerald-900/50 rounded-lg appearance-none cursor-pointer accent-emerald-500 touch-none">
+                                                   class="flex-grow h-1 bg-current opacity-30 rounded-lg appearance-none cursor-pointer accent-current touch-none">
                                         </div>
                                     </div>
                                 </div>
 
                                 <!-- Pokemon Cries Volume -->
                                 <div class="flex flex-col gap-1.5 pl-2">
-                                    <span class="text-[7px] text-emerald-900 uppercase font-bold tracking-tighter">Pokemon Vocalization</span>
-                                    <div class="flex items-center gap-3 bg-emerald-950/10 p-2 px-4 rounded border border-emerald-900/20"
+                                    <span class="text-[10px] uppercase font-black tracking-tighter" [style.color]="'var(--screen-text)'" style="opacity: 0.8;">Pokemon Vocalization</span>
+                                    <div class="flex items-center gap-3 p-2 px-4 rounded border-2"
+                                         [style.background-color]="'rgba(0,0,0,0.05)'"
+                                         [style.border-color]="'color-mix(in srgb, var(--screen-text), transparent 90%)'"
                                          (mousedown)="$event.stopPropagation()"
                                          (touchstart)="$event.stopPropagation()"
                                          (mouseup)="$event.stopPropagation()"
                                          (touchend)="$event.stopPropagation()">
                                         <div class="flex items-center gap-2 flex-grow">
-                                            <div class="text-emerald-500/50">
+                                            <div [style.color]="'var(--screen-text)'" style="opacity: 0.6;">
                                                 @if (audioSettings.criesVolume() === 0) {
                                                     <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2V15H6L11 19V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
                                                 } @else {
@@ -215,7 +274,7 @@
                                                    (input)="onCriesVolumeChange($event)"
                                                    (pointerdown)="onSliderPointerDown($event)"
                                                    (pointerup)="onSliderPointerUp($event)"
-                                                   class="flex-grow h-1 bg-emerald-900/50 rounded-lg appearance-none cursor-pointer accent-emerald-500 touch-none">
+                                                   class="flex-grow h-1 bg-current opacity-30 rounded-lg appearance-none cursor-pointer accent-current touch-none">
                                         </div>
                                     </div>
                                 </div>
@@ -228,7 +287,7 @@
             }
         </div>
     </div>
-    <div class="absolute bottom-6 w-full text-center">
+    <div class="absolute bottom-4 w-full text-center">
         <div class="inline-block px-4 py-1 rounded-full text-[10px] text-white/90 border transition-colors"
              [style.background-color]="'var(--pokedex-dark)'"
              [style.border-color]="'var(--pokedex-primary)'"

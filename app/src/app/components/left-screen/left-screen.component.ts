@@ -14,9 +14,9 @@ import { ThemeService, PokedexTheme } from '../../services/theme.service';
   styleUrl: './left-screen.component.scss'
 })
 export class LeftScreenComponent {
-  private readonly sfx = inject(ISfxService);
+  public readonly sfx = inject(ISfxService);
   public readonly cryAudio = inject(ICryAudioService);
-  private readonly themeService = inject(ThemeService);
+  public readonly themeService = inject(ThemeService);
   
   @ViewChild('scrollContainer') scrollContainer!: ElementRef<HTMLDivElement>;
   @ViewChild(Pokemon3dViewerComponent) pokemon3dViewer?: Pokemon3dViewerComponent;

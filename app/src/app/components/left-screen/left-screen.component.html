@@ -60,16 +60,22 @@
         <div class="w-2 h-2 rounded-full" [style.background-color]="'var(--pokedex-dark)'"></div>
       </div>
       
-      <div class="bg-black h-[260px] mx-2 mb-1 rounded border-4 border-slate-400 flex items-center justify-center overflow-hidden relative shadow-[inset_0_0_20px_rgba(0,0,0,1)]">
+      <div class="h-[260px] mx-2 mb-1 rounded border-4 border-slate-400 flex items-center justify-center overflow-hidden relative shadow-[inset_0_0_20px_rgba(0,0,0,1)] transition-colors"
+           [style.background-color]="'var(--screen-bg)'">
          @if (isOpen()) {
-            <div class="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] z-10 pointer-events-none bg-[length:100%_4px,3px_100%]"></div>
+            <!-- Scanline effect (CRT Style) -->
+            <div class="absolute inset-0 z-10 pointer-events-none"
+                 [style.background]="'repeating-linear-gradient(0deg, var(--screen-scanline), var(--screen-scanline) 1px, transparent 1px, transparent 4px)'"></div>
             
             @if (pokemon(); as pk) {
               @if (viewMode() === 'artwork') {
                 <div class="absolute top-2 right-2 z-30">
                   <button 
                     (click)="displayMode.set(displayMode() === '2d' ? '3d' : '2d')"
-                    class="bg-slate-800/80 hover:bg-slate-700 text-[10px] text-white w-10 h-6 flex items-center justify-center rounded border border-slate-600 font-black transition-colors shadow-lg active:scale-95"
+                    class="hover:opacity-80 text-[10px] w-10 h-6 flex items-center justify-center rounded border font-black transition-all shadow-lg active:scale-95"
+                    [style.background-color]="'var(--screen-button-bg)'"
+                    [style.color]="'var(--screen-text)'"
+                    [style.border-color]="'var(--screen-text)'"
                   >
                     {{ displayMode() === '2d' ? '3D' : '2D' }}
                   </button>
@@ -88,7 +94,10 @@
                     <!-- Recenter Button -->
                     <button 
                       (click)="recenter3d()"
-                      class="absolute bottom-2 right-2 z-30 bg-slate-800/80 hover:bg-slate-700 text-green-400 w-7 h-7 flex items-center justify-center rounded border border-green-500/30 transition-all shadow-lg active:scale-90"
+                      class="absolute bottom-2 right-2 z-30 hover:opacity-80 w-7 h-7 flex items-center justify-center rounded border transition-all shadow-lg active:scale-90"
+                      [style.background-color]="'var(--screen-button-bg)'"
+                      [style.color]="'var(--screen-text)'"
+                      [style.border-color]="'color-mix(in srgb, var(--screen-text), transparent 70%)'"
                       title="Recenter Camera"
                     >
                       <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -101,18 +110,24 @@
                     </button>
                   </div>
                 }
-                <div class="absolute bottom-2 left-2 text-green-500 font-mono text-xs z-20">#{{pk.id}}</div>
+                <div class="absolute bottom-2 left-2 font-mono text-xs z-20"
+                     [style.color]="'var(--screen-text)'"
+                     [style.text-shadow]="themeService.screenMode() === 'dark' ? '0 0 5px var(--screen-text)' : 'none'"
+                     style="opacity: 0.8;">#{{pk.id}}</div>
               } @else {
-                <div class="w-full h-full p-3 z-20 font-mono text-green-400 flex flex-col animate-fade-in">
+
+                <div class="w-full h-full p-3 z-20 font-mono flex flex-col animate-fade-in"
+                     [style.color]="'var(--screen-text)'">
                   <!-- Tab Header -->
-                  <div class="flex justify-between gap-1 mb-3 border-b border-green-900/50 pb-2">
+                  <div class="flex justify-between gap-1 mb-3 border-b pb-2"
+                       [style.border-bottom-color]="'color-mix(in srgb, var(--screen-text), transparent 80%)'">
                     @for (tab of tabs; track tab; let i = $index) {
                       <button 
                         (click)="activeTab.set(i)"
-                        class="text-[10px] flex-1 py-1 rounded border border-green-800 transition-all font-black tracking-tight"
-                        [class.bg-green-500]="activeTab() === i"
-                        [class.text-black]="activeTab() === i"
-                        [class.border-green-400]="activeTab() === i"
+                        class="text-[10px] flex-1 py-1 rounded border transition-all font-black tracking-tight"
+                        [style.background-color]="activeTab() === i ? 'var(--screen-text)' : 'transparent'"
+                        [style.color]="activeTab() === i ? 'var(--screen-bg)' : 'var(--screen-text)'"
+                        [style.border-color]="'color-mix(in srgb, var(--screen-text), transparent 40%)'"
                       >
                         {{ tab }}
                       </button>
@@ -124,9 +139,10 @@
                     <!-- BIOS TAB -->
                     @if (activeTab() === 0) {
                       <div class="flex flex-col gap-3 animate-fade-in">
-                        <div class="flex justify-between items-end border-b border-green-900 pb-1">
+                        <div class="flex justify-between items-end border-b pb-1"
+                             [style.border-bottom-color]="'color-mix(in srgb, var(--screen-text), transparent 70%)'">
                           <span class="text-base font-black uppercase tracking-tighter">{{ pk.name }}</span>
-                          <span class="text-xs opacity-80">#{{ pk.id.toString().padStart(3, '0') }}</span>
+                          <span class="text-xs opacity-60">#{{ pk.id.toString().padStart(3, '0') }}</span>
                         </div>
                         <div class="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
                           <div class="flex flex-col">
@@ -148,19 +164,26 @@
                         </div>
                         
                         <div class="flex flex-col gap-1.5 mt-1">
-                          <span class="opacity-50 text-[10px] font-bold border-l-2 border-green-500 pl-1">FORMS</span>
+                          <span class="opacity-50 text-[10px] font-bold border-l-2 pl-1"
+                                [style.border-left-color]="'var(--screen-text)'">FORMS</span>
                           <div class="flex flex-wrap gap-1.5">
                             @for (f of pk.forms; track f.name) {
-                              <span class="text-[10px] bg-green-900/30 px-2 py-0.5 border border-green-500/20 rounded-sm">{{ f.name | uppercase }}</span>
+                              <span class="text-[10px] px-2 py-0.5 border rounded-sm"
+                                    [style.background-color]="'color-mix(in srgb, var(--screen-text), transparent 90%)'"
+                                    [style.border-color]="'color-mix(in srgb, var(--screen-text), transparent 80%)'">{{ f.name | uppercase }}</span>
                             }
                           </div>
                         </div>
 
                         <div class="flex flex-col gap-1.5">
-                          <span class="opacity-50 text-[10px] font-bold border-l-2 border-green-500 pl-1">ABILITIES</span>
+                          <span class="opacity-50 text-[10px] font-bold border-l-2 pl-1"
+                                [style.border-left-color]="'var(--screen-text)'">ABILITIES</span>
                           <div class="flex flex-wrap gap-1.5">
                             @for (a of pk.abilities; track a.ability.name) {
-                              <span class="text-[10px] border border-green-500/40 px-2 py-0.5 rounded-sm uppercase bg-green-950/50" [class.opacity-60]="a.is_hidden">
+                              <span class="text-[10px] border px-2 py-0.5 rounded-sm uppercase"
+                                    [style.background-color]="'color-mix(in srgb, var(--screen-text), transparent 95%)'"
+                                    [style.border-color]="'color-mix(in srgb, var(--screen-text), transparent 60%)'"
+                                    [class.opacity-50]="a.is_hidden">
                                 {{ a.ability.name.replace('-', ' ') }} @if (a.is_hidden) { [H] }
                               </span>
                             }
@@ -176,10 +199,15 @@
                           <div class="flex flex-col gap-1">
                             <div class="flex justify-between text-[10px] uppercase font-bold tracking-tight">
                               <span>{{ s.stat.name.replace('-', ' ') }}</span>
-                              <span class="text-green-300">{{ s.base_stat }}</span>
+                              <span style="opacity: 0.8;">{{ s.base_stat }}</span>
                             </div>
-                            <div class="w-full h-2.5 bg-green-950/50 rounded-full overflow-hidden border border-green-900">
-                              <div class="h-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)] transition-all duration-500" [style.width.%]="(s.base_stat / 255) * 100"></div>
+                            <div class="w-full h-2.5 rounded-full overflow-hidden border"
+                                 [style.background-color]="'color-mix(in srgb, var(--screen-text), transparent 90%)'"
+                                 [style.border-color]="'color-mix(in srgb, var(--screen-text), transparent 80%)'">
+                              <div class="h-full transition-all duration-500" 
+                                   [style.background-color]="'var(--screen-text)'"
+                                   [style.box-shadow]="themeService.screenMode() === 'dark' ? '0 0 8px color-mix(in srgb, var(--screen-text), transparent 40%)' : 'none'"
+                                   [style.width.%]="(s.base_stat / 255) * 100"></div>
                             </div>
                           </div>
                         }
@@ -190,7 +218,9 @@
                     @if (activeTab() === 2) {
                       <div class="grid grid-cols-1 gap-1 animate-fade-in">
                         @for (m of pk.moves; track m.move.name) {
-                          <div class="flex items-center gap-2 text-xs bg-green-900/10 border border-green-500/10 px-2 py-1.5 rounded uppercase group hover:bg-green-900/30 transition-colors">
+                          <div class="flex items-center gap-2 text-xs border px-2 py-1.5 rounded uppercase group transition-colors"
+                               [style.background-color]="'color-mix(in srgb, var(--screen-text), transparent 95%)'"
+                               [style.border-color]="'color-mix(in srgb, var(--screen-text), transparent 90%)'">
                             <span class="text-[10px] opacity-40">●</span>
                             <span class="font-bold">{{ m.move.name.replace('-', ' ') }}</span>
                           </div>
@@ -203,12 +233,15 @@
                       <div class="flex flex-col gap-4 animate-fade-in">
                         @if (pk.game_indices.length > 0) {
                           <div class="flex flex-col gap-2">
-                            <span class="opacity-50 text-[10px] font-bold border-l-2 border-green-500 pl-1 uppercase">Game Version Indices</span>
+                            <span class="opacity-50 text-[10px] font-bold border-l-2 pl-1 uppercase"
+                                  [style.border-left-color]="'var(--screen-text)'">Game Version Indices</span>
                             <div class="grid grid-cols-2 gap-1.5">
                               @for (g of pk.game_indices; track g.version.name) {
-                                <div class="text-[10px] border border-green-500/20 p-1.5 flex justify-between rounded-sm bg-green-950/20">
-                                  <span class="uppercase font-bold text-green-300">{{ g.version.name }}</span>
-                                  <span class="opacity-60">ID:{{ g.game_index }}</span>
+                                <div class="text-[10px] border p-1.5 flex justify-between rounded-sm"
+                                     [style.border-color]="'color-mix(in srgb, var(--screen-text), transparent 80%)'"
+                                     [style.background-color]="'color-mix(in srgb, var(--screen-text), transparent 95%)'">
+                                  <span class="uppercase font-bold opacity-80">{{ g.version.name }}</span>
+                                  <span class="opacity-50">ID:{{ g.game_index }}</span>
                                 </div>
                               }
                             </div>
@@ -217,10 +250,13 @@
 
                         @if (pk.held_items.length > 0) {
                           <div class="flex flex-col gap-2">
-                            <span class="opacity-50 text-[10px] font-bold border-l-2 border-green-500 pl-1 uppercase">Natural Held Items</span>
+                            <span class="opacity-50 text-[10px] font-bold border-l-2 pl-1 uppercase"
+                                  [style.border-left-color]="'var(--screen-text)'">Natural Held Items</span>
                             <div class="flex flex-col gap-1">
                               @for (item of pk.held_items; track item.item.name) {
-                                <div class="text-[11px] bg-green-500/10 border border-green-500/20 px-2 py-1 rounded-sm uppercase flex items-center gap-2">
+                                <div class="text-[11px] border px-2 py-1 rounded-sm uppercase flex items-center gap-2"
+                                     [style.background-color]="'color-mix(in srgb, var(--screen-text), transparent 90%)'"
+                                     [style.border-color]="'color-mix(in srgb, var(--screen-text), transparent 80%)'">
                                   <span class="text-amber-500">★</span>
                                   {{ item.item.name.replace('-', ' ') }}
                                 </div>
@@ -228,7 +264,8 @@
                             </div>
                           </div>
                         } @else {
-                           <div class="text-xs opacity-40 text-center py-4 border border-dashed border-green-900 rounded">
+                           <div class="text-xs opacity-40 text-center py-4 border border-dashed rounded"
+                                [style.border-color]="'color-mix(in srgb, var(--screen-text), transparent 60%)'">
                              NO HELD ITEMS DETECTED
                            </div>
                         }
@@ -239,7 +276,8 @@
                 </div>
               }
             } @else {
-              <div class="text-green-500 text-xs animate-pulse text-center p-4 font-mono">SYSTEM READY<br>AWAITING DATA...</div>
+              <div class="text-xs animate-pulse text-center p-4 font-mono"
+                   [style.color]="'var(--screen-text)'">SYSTEM READY<br>AWAITING DATA...</div>
             }
          }
       </div>

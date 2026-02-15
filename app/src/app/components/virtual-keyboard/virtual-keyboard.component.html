@@ -5,8 +5,12 @@
         <button 
           (mousedown)="$event.preventDefault()"
           (click)="handleKey(key)"
-          class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 font-mono text-[11px] font-bold rounded hover:bg-emerald-500 hover:text-slate-950 active:scale-95 transition-all flex items-center justify-center flex-1"
-          [ngClass]="{ 'flex-[1.5] bg-rose-500/20 border-rose-500/30 text-rose-500': key === 'DEL' }">
+          class="font-mono text-[11px] font-bold rounded active:scale-95 transition-all flex items-center justify-center flex-1 border transition-colors bg-transparent"
+          [style.border-color]="key === 'DEL' ? 'rgba(244, 63, 94, 0.4)' : 'color-mix(in srgb, var(--screen-text), transparent 70%)'"
+          [style.color]="key === 'DEL' ? '#f43f5e' : 'var(--screen-text)'"
+          onmouseover="this.style.backgroundColor='var(--screen-text)'; this.style.color='var(--screen-bg)'"
+          onmouseout="this.style.backgroundColor='transparent'; this.style.color='var(--screen-text)'"
+          [ngClass]="{ 'flex-[1.5]': key === 'DEL' }">
           {{ key }}
         </button>
       }

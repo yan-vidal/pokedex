@@ -14,13 +14,13 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
       
       @if (isLoading()) {
         <div class="absolute inset-0 flex items-center justify-center bg-black/20">
-          <div class="text-green-400 font-mono text-[10px] animate-pulse">LOADING 3D DATA...</div>
+          <div class="font-mono text-[10px] animate-pulse" [style.color]="'var(--screen-text)'">LOADING 3D DATA...</div>
         </div>
       }
       
       @if (error()) {
         <div class="absolute inset-0 flex items-center justify-center bg-black/40">
-          <div class="text-red-500 font-mono text-[10px] text-center px-4">
+          <div class="font-mono text-[10px] text-center px-4" [style.color]="'var(--screen-text)'" style="opacity: 0.8;">
             ERROR: NO 3D MODEL AVAILABLE
           </div>
         </div>

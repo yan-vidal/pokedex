@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { IAuthService } from '../../services/auth.service.interface';
 import { ISfxService } from '../../services/sfx.service.interface';
 import { IAudioSettingsService } from '../../services/audio-settings.service.interface';
+import { ThemeService } from '../../services/theme.service';
 
 @Component({
   selector: 'app-cover-display',
@@ -16,6 +17,7 @@ export class CoverDisplayComponent implements OnInit {
   private readonly authService = inject(IAuthService);
   public readonly sfx = inject(ISfxService);
   public readonly audioSettings = inject(IAudioSettingsService);
+  public readonly themeService = inject(ThemeService);
   
   accessDeniedTrigger = input<number>(0);
 
@@ -32,6 +34,7 @@ export class CoverDisplayComponent implements OnInit {
   isNoticeShaking = signal(false);
   showPassword = signal(false);
   activeTab = signal<'profile' | 'audio'>('profile');
+  currentTime = signal<string>('');
 
   keyboardKeys = ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z', '0','1','2','3','4','5','6','7','8','9'];
 
@@ -65,6 +68,9 @@ export class CoverDisplayComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.updateTime();
+    setInterval(() => this.updateTime(), 60000);
+
     if (this.isLoggedIn()) {
       const user = this.authService.currentUser();
       if (user) {
@@ -73,6 +79,11 @@ export class CoverDisplayComponent implements OnInit {
         this.statusMessage.set('ACCESS GRANTED');
       }
     }
+  }
+
+  private updateTime() {
+    const now = new Date();
+    this.currentTime.set(now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }));
   }
 
   handleKeyPress(key: string) {
