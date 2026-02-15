@@ -34,6 +34,7 @@ export class RightScreenComponent {
   searchQuery = signal('');
   isSearchMode = signal(false);
   isTransitioning = signal(false);
+  isSelectingPokemon = signal(false);
   
   private searchSubject = new Subject<string>();
   private lastCount = 0;
@@ -77,10 +78,21 @@ export class RightScreenComponent {
 
     effect(() => {
       const selected = this.selectedPokemon();
-      if (selected?.id && this.isSearchMode()) {
-        this.exitSearchMode();
+      if (selected?.id) {
+        if (this.isSearchMode()) {
+          this.exitSearchMode();
+        }
+        this.isSelectingPokemon.set(false);
       }
     }, { allowSignalWrites: true });
+  }
+
+  handlePokemonSelect(name: string) {
+    this.sfx.play('click');
+    if (this.selectedPokemon()?.name !== name) {
+      this.isSelectingPokemon.set(true);
+    }
+    this.onSelect.emit(name);
   }
 
   enterSearchMode() {
