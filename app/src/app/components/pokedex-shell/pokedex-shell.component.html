@@ -38,9 +38,9 @@
 
       <!-- Right Screen (rotating) -->
       <div 
-        class="relative w-80 h-[500px] mt-[20px] transition-all duration-700 origin-left"
+        class="relative w-80 h-[497px] mt-[23px] transition-all duration-700 origin-left"
         style="transform-style: preserve-3d;"
-        [style.transform]="isOpen() ? 'rotateY(0deg)' : 'rotateY(-180deg)'"
+        [style.transform]="isOpen() ? 'rotateY(0deg)' : 'rotateY(-180deg) translateX(5px)'"
         [class.z-30]="isOpen()"
         [class.z-50]="!isOpen()"
       >
