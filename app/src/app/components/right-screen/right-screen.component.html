@@ -1,8 +1,8 @@
 <div class="absolute inset-0 overflow-hidden rounded-2xl shadow-xl">
     
-    <!-- Background Layer with Clip-Path -->
+    <!-- Background Layer with Clip-Path and Gradient -->
     <div class="absolute inset-0 pointer-events-none z-0"
-         [style.background-color]="'var(--pokedex-primary)'"
+         [style.background]="'linear-gradient(225deg, var(--pokedex-primary) 0%, var(--pokedex-primary) 20%, var(--pokedex-dark) 100%)'"
          style="clip-path: path('M 0 484 Q 0 500, 16 500 L 304 500 Q 320 500, 320 484 L 320 82 Q 210 10, 16 4 Q 0 4, 0 20 Z');">
     </div>
 
