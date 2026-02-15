@@ -76,7 +76,10 @@
          active:scale-90 shadow-lg;
   
   &.primary {
-    @apply bg-red-600 border-red-500 text-white hover:bg-red-500;
+    background-color: var(--pokedex-primary);
+    border-color: var(--pokedex-dark);
+    @apply text-white;
+    &:hover { filter: brightness(1.1); }
   }
 
   svg {

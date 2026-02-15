@@ -4,6 +4,7 @@ import { IPokemonDetails } from '@shared/interfaces/pokemon.interface';
 import { Pokemon3dViewerComponent } from '../pokemon-3d-viewer/pokemon-3d-viewer.component';
 import { ISfxService } from '../../services/sfx.service.interface';
 import { ICryAudioService } from '../../services/cry-audio.service.interface';
+import { ThemeService, PokedexTheme } from '../../services/theme.service';
 
 @Component({
   selector: 'app-left-screen',
@@ -15,6 +16,7 @@ import { ICryAudioService } from '../../services/cry-audio.service.interface';
 export class LeftScreenComponent {
   private readonly sfx = inject(ISfxService);
   public readonly cryAudio = inject(ICryAudioService);
+  private readonly themeService = inject(ThemeService);
   
   @ViewChild('scrollContainer') scrollContainer!: ElementRef<HTMLDivElement>;
   @ViewChild(Pokemon3dViewerComponent) pokemon3dViewer?: Pokemon3dViewerComponent;
@@ -26,6 +28,11 @@ export class LeftScreenComponent {
   displayMode = signal<'2d' | '3d'>('3d');
   activeTab = signal<number>(0);
   tabs = ['BIOS', 'STATS', 'MOVES', 'DATA'];
+
+  changeTheme(theme: PokedexTheme) {
+    this.sfx.play('pop');
+    this.themeService.setTheme(theme);
+  }
   
   // Joystick State
   joystickPos = signal({ x: 0, y: 0 });

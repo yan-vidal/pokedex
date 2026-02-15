@@ -24,9 +24,15 @@
 
 
       <!-- Central Hinge -->
-      <div class="w-3 h-[460px] mt-[30px] bg-red-700 border-x-2 border-red-900 z-20 flex flex-col justify-around py-10 rounded-full shadow-[inset_0_0_10px_rgba(0,0,0,0.5)]">
-        <div class="h-8 w-full border-y-2 border-red-900 bg-red-600"></div>
-        <div class="h-8 w-full border-y-2 border-red-900 bg-red-600"></div>
+      <div class="w-3 h-[460px] mt-[30px] z-20 flex flex-col justify-around py-10 rounded-full shadow-[inset_0_0_10px_rgba(0,0,0,0.5)] border-x-2"
+           [style.background-color]="'var(--pokedex-dark)'"
+           [style.border-color]="'rgba(0,0,0,0.3)'">
+        <div class="h-8 w-full border-y-2 bg-opacity-80" 
+             [style.background-color]="'var(--pokedex-primary)'"
+             [style.border-color]="'rgba(0,0,0,0.2)'"></div>
+        <div class="h-8 w-full border-y-2 bg-opacity-80"
+             [style.background-color]="'var(--pokedex-primary)'"
+             [style.border-color]="'rgba(0,0,0,0.2)'"></div>
       </div>
 
 

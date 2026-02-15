@@ -1,5 +1,5 @@
-import { Component, HostListener } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, HostListener, inject } from '@angular/core';
+import { ThemeService } from './services/theme.service';
 
 @Component({
   selector: 'pokedex',
@@ -7,6 +7,8 @@ import { RouterOutlet } from '@angular/router';
   styleUrl: './pokedex-app.component.scss'
 })
 export class PokedexAppComponent {
+  private readonly themeService = inject(ThemeService);
+
   @HostListener('contextmenu', ['$event'])
   onContextMenu(event: Event) {
     event.preventDefault();
