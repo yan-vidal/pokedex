@@ -60,12 +60,26 @@
         <div class="w-2 h-2 rounded-full" [style.background-color]="'var(--pokedex-dark)'"></div>
       </div>
       
-      <div class="h-[260px] mx-2 mb-1 rounded border-4 border-slate-400 flex items-center justify-center overflow-hidden relative shadow-[inset_0_0_20px_rgba(0,0,0,1)] transition-colors"
-           [style.background-color]="'var(--screen-bg)'">
+      <div class="h-[260px] mx-2 mb-1 rounded border-4 border-slate-400 flex items-center justify-center overflow-hidden relative transition-all duration-500"
+           [style.background-color]="'var(--screen-bg)'"
+           [style.box-shadow]="themeService.crtEnabled() ? 'inset 0 0 20px rgba(0,0,0,1), inset 0 0 15px rgba(0,0,0,0.8)' : 'inset 0 0 20px rgba(0,0,0,1)'">
          @if (isOpen()) {
-            <!-- Scanline effect (CRT Style) -->
-            <div class="absolute inset-0 z-10 pointer-events-none"
-                 [style.background]="'repeating-linear-gradient(0deg, var(--screen-scanline), var(--screen-scanline) 1px, transparent 1px, transparent 4px)'"></div>
+            @if (themeService.crtEnabled()) {
+              <!-- Scanline effect (CRT Style) -->
+              <div class="absolute inset-0 z-10 pointer-events-none"
+                   [style.background]="'repeating-linear-gradient(0deg, var(--screen-scanline), var(--screen-scanline) 1px, transparent 1px, transparent 4px)'"></div>
+              
+              <!-- CRT Vignette & Flicker Overlay -->
+              <div class="absolute inset-0 z-10 pointer-events-none animate-crt-flicker-subtle"
+                   style="background: radial-gradient(circle, transparent 60%, rgba(0,0,0,0.2) 100%);"></div>
+
+              <!-- Glass Reflection Overlay -->
+              <div class="absolute inset-0 z-10 pointer-events-none"
+                   style="background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 50%, rgba(255,255,255,0) 100%);"></div>
+
+              <!-- Rolling Scanline -->
+              <div class="animate-crt-rolling-line" [style.background-color]="'var(--screen-text)'" style="animation-delay: -8s;"></div>
+            }
             
             @if (pokemon(); as pk) {
               @if (viewMode() === 'artwork') {
@@ -322,8 +336,14 @@
       <!-- Mini Green Screen (Visualizer) - Centered -->
       <div (click)="playCry()" 
            class="w-24 h-12 bg-emerald-500/90 rounded border-2 border-slate-800 shadow-[inset_0_0_10px_rgba(0,0,0,0.5)] flex items-center justify-center relative overflow-hidden cursor-pointer active:scale-95 transition-transform -translate-y-1 mx-auto">
-        <!-- Scanlines -->
-        <div class="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.15)_50%)] z-10 pointer-events-none bg-[length:100%_2px]"></div>
+        
+        @if (themeService.crtEnabled()) {
+          <!-- Scanlines -->
+          <div class="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.15)_50%)] z-10 pointer-events-none bg-[length:100%_2px]"></div>
+          
+          <!-- Rolling Scanline -->
+          <div class="animate-crt-rolling-line" style="background-color: rgba(0,0,0,0.2); animation-delay: -6s; animation-duration: 8s;"></div>
+        }
         
         @if (cryAudio.isPlaying()) {
           <div class="flex items-end gap-1 h-6 z-20">

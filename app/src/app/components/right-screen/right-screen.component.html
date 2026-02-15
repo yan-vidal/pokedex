@@ -21,11 +21,26 @@
         <div class="flex-1"></div>
 
         <!-- VISOR AREA (Details or Keyboard) -->
-        <div class="rounded h-24 border-4 border-slate-900 shadow-[inset_0_0_10px_rgba(0,0,0,1)] overflow-hidden mb-4 relative flex items-center justify-center"
-             [style.background-color]="'var(--screen-bg)'">
-          <!-- Scanline effect (CRT Style) -->
-          <div class="absolute inset-0 z-10 pointer-events-none"
-               [style.background]="'repeating-linear-gradient(0deg, var(--screen-scanline), var(--screen-scanline) 1px, transparent 1px, transparent 4px)'"></div>
+        <div class="rounded h-24 border-4 border-slate-900 shadow-[inset_0_0_10px_rgba(0,0,0,1)] overflow-hidden mb-4 relative flex items-center justify-center transition-all duration-500"
+             [style.background-color]="'var(--screen-bg)'"
+             [style.box-shadow]="themeService.crtEnabled() ? 'inset 0 0 10px rgba(0,0,0,1), inset 0 0 15px rgba(0,0,0,0.8)' : 'inset 0 0 10px rgba(0,0,0,1)'">
+          
+          @if (themeService.crtEnabled()) {
+            <!-- Scanline effect (CRT Style) -->
+            <div class="absolute inset-0 z-10 pointer-events-none"
+                 [style.background]="'repeating-linear-gradient(0deg, var(--screen-scanline), var(--screen-scanline) 1px, transparent 1px, transparent 4px)'"></div>
+            
+            <!-- CRT Vignette & Flicker Overlay -->
+            <div class="absolute inset-0 z-10 pointer-events-none animate-crt-flicker-subtle"
+                 style="background: radial-gradient(circle, transparent 60%, rgba(0,0,0,0.2) 100%);"></div>
+
+            <!-- Glass Reflection Overlay -->
+            <div class="absolute inset-0 z-10 pointer-events-none"
+                 style="background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 50%, rgba(255,255,255,0) 100%);"></div>
+
+            <!-- Rolling Scanline -->
+            <div class="animate-crt-rolling-line" [style.background-color]="'var(--screen-text)'" style="animation-delay: -4s;"></div>
+          }
           
           <!-- CRT Transition Layer -->
           @if (isTransitioning()) {
@@ -69,13 +84,20 @@
         <!-- Search Bar -->
         <div class="mb-4">
           <button (click)="enterSearchMode()" 
-                  class="w-full border-2 border-slate-950 rounded p-1.5 flex items-center gap-2 transition-all h-9 group active:scale-[0.98] relative overflow-hidden shadow-[inset_0_0_8px_rgba(0,0,0,0.6)]"
+                  class="w-full border-2 border-slate-950 rounded p-1.5 flex items-center gap-2 transition-all h-9 group active:scale-[0.98] relative overflow-hidden transition-all duration-500"
                   [style.background-color]="'var(--screen-bg)'"
-                  [style.box-shadow]="isSearchMode() ? 'inset 0 0 8px rgba(0,0,0,0.6), 0 0 10px color-mix(in srgb, var(--screen-text), transparent 80%)' : 'inset 0 0 8px rgba(0,0,0,0.6)'">
+                  [style.box-shadow]="isSearchMode() ? 
+                    (themeService.crtEnabled() ? 'inset 0 0 8px rgba(0,0,0,0.6), 0 0 10px color-mix(in srgb, var(--screen-text), transparent 80%)' : '0 0 10px color-mix(in srgb, var(--screen-text), transparent 80%)') : 
+                    (themeService.crtEnabled() ? 'inset 0 0 8px rgba(0,0,0,0.6)' : 'none')">
             
-            <!-- Scanline effect (CRT Style) -->
-            <div class="absolute inset-0 z-10 pointer-events-none"
-                 [style.background]="'repeating-linear-gradient(0deg, var(--screen-scanline), var(--screen-scanline) 1px, transparent 1px, transparent 4px)'"></div>
+            @if (themeService.crtEnabled()) {
+              <!-- Scanline effect (CRT Style) -->
+              <div class="absolute inset-0 z-10 pointer-events-none"
+                   [style.background]="'repeating-linear-gradient(0deg, var(--screen-scanline), var(--screen-scanline) 1px, transparent 1px, transparent 4px)'"></div>
+              
+              <!-- Rolling Scanline -->
+              <div class="animate-crt-rolling-line" [style.background-color]="'var(--screen-text)'" style="animation-delay: -2s;"></div>
+            }
 
             <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 transition-colors relative z-20" 
                  [style.color]="isSearchMode() || searchQuery() ? 'var(--screen-text)' : '#475569'" 

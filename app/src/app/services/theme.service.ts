@@ -16,9 +16,11 @@ interface ThemeColors {
 export class ThemeService {
   private readonly THEME_KEY = 'pokedex_theme';
   private readonly MODE_KEY = 'pokedex_screen_mode';
+  private readonly CRT_KEY = 'pokedex_crt_enabled';
   
   currentTheme = signal<PokedexTheme>(this.loadTheme());
   screenMode = signal<ScreenMode>(this.loadMode());
+  crtEnabled = signal<boolean>(this.loadCrt());
 
   private readonly themes: Record<PokedexTheme, ThemeColors> = {
     // ... mantendo definições existentes
@@ -63,6 +65,7 @@ export class ThemeService {
       
       localStorage.setItem(this.THEME_KEY, this.currentTheme());
       localStorage.setItem(this.MODE_KEY, this.screenMode());
+      localStorage.setItem(this.CRT_KEY, this.crtEnabled().toString());
     });
   }
 
@@ -74,6 +77,10 @@ export class ThemeService {
     this.screenMode.update(m => m === 'dark' ? 'retro' : 'dark');
   }
 
+  toggleCrt() {
+    this.crtEnabled.update(v => !v);
+  }
+
   private loadTheme(): PokedexTheme {
     const saved = localStorage.getItem(this.THEME_KEY) as PokedexTheme;
     return (saved === 'red' || saved === 'yellow' || saved === 'green') ? saved : 'red';
@@ -82,5 +89,10 @@ export class ThemeService {
   private loadMode(): ScreenMode {
     const saved = localStorage.getItem(this.MODE_KEY) as ScreenMode;
     return (saved === 'dark' || saved === 'retro') ? saved : 'dark';
+  }
+
+  private loadCrt(): boolean {
+    const saved = localStorage.getItem(this.CRT_KEY);
+    return saved === null ? true : saved === 'true';
   }
 }
