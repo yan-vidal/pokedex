@@ -9,4 +9,8 @@ html, body {
   width: 100%;
   overflow: hidden;
   position: fixed;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
 }

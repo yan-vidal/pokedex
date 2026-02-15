@@ -11,4 +11,7 @@ export type SoundType =
   | 'click' 
   | 'whoosh' 
   | 'keyboard' 
-  | 'thud';
+  | 'thud'
+  | 'crt'
+  | 'zoom-in'
+  | 'zoom-out';

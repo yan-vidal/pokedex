@@ -22,6 +22,7 @@ export class PokedexShellComponent implements OnInit {
   private readonly sfx = inject(ISfxService);
 
   isOpen = signal(false);
+  zoomState = signal<'none' | 'left' | 'right'>('none');
   viewMode = signal<'artwork' | 'details'>('artwork');
   pokemons = signal<IPokemon[]>([]);
   selectedPokemon = signal<IPokemonDetails | null>(null);
@@ -29,6 +30,8 @@ export class PokedexShellComponent implements OnInit {
   
   offset = signal(0);
   limit = 15;
+
+  accessDeniedTrigger = signal(0);
 
   constructor() {
     effect(() => {
@@ -38,12 +41,19 @@ export class PokedexShellComponent implements OnInit {
         this.pokemons.set([]);
         this.selectedPokemon.set(null);
         this.isOpen.set(false);
+        this.zoomState.set('none');
         untracked(() => this.viewMode.set('artwork'));
       }
     }, { allowSignalWrites: true });
   }
 
   ngOnInit(): void {}
+
+  setZoom(state: 'none' | 'left' | 'right'): void {
+    if (state === 'none') this.sfx.play('zoom-out');
+    else this.sfx.play('zoom-in');
+    this.zoomState.set(state);
+  }
 
   loadPokemons(): void {
     this.isListLoading.set(true);
@@ -61,6 +71,10 @@ export class PokedexShellComponent implements OnInit {
   }
 
   selectPokemon(name: string): void {
+    if (!name) {
+      this.selectedPokemon.set(null);
+      return;
+    }
     this.pokemonService.getPokemonDetails(name).subscribe({
       next: (details) => this.selectedPokemon.set(details),
       error: (err) => console.error('Error loading details', err)
@@ -81,25 +95,43 @@ export class PokedexShellComponent implements OnInit {
     
     this.sfx.play('whoosh');
     this.isOpen.set(open);
+    if (!open) this.zoomState.set('none');
   }
 
   toggleOpen(): void {
-    if (!this.authService.isLoggedIn() && !this.isOpen()) return;
+    if (!this.authService.isLoggedIn() && !this.isOpen()) {
+      this.accessDeniedTrigger.update(v => v + 1);
+      return;
+    }
     this.setOpen(!this.isOpen());
+  }
+
+  handleSearch(query: string): void {
+    this.selectedPokemon.set(null);
+    this.offset.set(0);
+    
+    this.isListLoading.set(true);
+    this.pokemonService.getPokemons(this.limit, 0, query).subscribe({
+      next: (data) => {
+        this.pokemons.set(data.results);
+        this.isListLoading.set(false);
+      },
+      error: (err) => {
+        console.error('Search error', err);
+        this.isListLoading.set(false);
+      }
+    });
   }
 
   private dragStartX = 0;
   private dragStartY = 0;
   
   onMouseDown(event: MouseEvent | TouchEvent): void {
-    if (!this.authService.isLoggedIn() && !this.isOpen()) return;
     this.dragStartX = 'touches' in event ? event.touches[0].clientX : event.clientX;
     this.dragStartY = 'touches' in event ? event.touches[0].clientY : event.clientY;
   }
 
   onMouseUp(event: MouseEvent | TouchEvent): void {
-    if (!this.authService.isLoggedIn() && !this.isOpen()) return;
-    
     const endX = 'touches' in event ? event.changedTouches[0].clientX : event.clientX;
     const endY = 'touches' in event ? event.changedTouches[0].clientY : event.clientY;
     
@@ -107,7 +139,13 @@ export class PokedexShellComponent implements OnInit {
     const diffY = endY - this.dragStartY;
 
     if (Math.abs(diffX) > 80 && Math.abs(diffX) > Math.abs(diffY) * 2) {
-      if (diffX > 0 && !this.isOpen()) this.setOpen(true);
+      if (diffX > 0 && !this.isOpen()) {
+        if (!this.authService.isLoggedIn()) {
+          this.accessDeniedTrigger.update(v => v + 1);
+        } else {
+          this.setOpen(true);
+        }
+      }
       else if (diffX < 0 && this.isOpen()) this.setOpen(false);
     }
   }

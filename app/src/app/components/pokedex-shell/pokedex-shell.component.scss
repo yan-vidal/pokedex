@@ -8,21 +8,18 @@
   --pokedex-width-open: 652px;
   --pokedex-width-closed: 332px;
   --pokedex-height: 520px;
+  --zoom-scale: 1.6;
   
   display: flex;
   transform-style: preserve-3d;
   transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1);
   
-  /* Centering logic: 
-     When closed, the right side (320px) is folded over the left.
-     The flex container remains 672px wide. 
-     To center the visual part (352px), we shift it by 160px. */
   transform: translateX(160px);
 
-  /* Dynamic scale to fit screen while maintaining aspect ratio */
+  /* Default Scale */
   scale: min(
     calc((100vw - 40px) / var(--pokedex-width-open)),
-    calc((100vh - 40px) / var(--pokedex-height)),
+    calc((100vh - 120px) / var(--pokedex-height)),
     1
   );
 
@@ -30,23 +27,63 @@
     transform: translateX(0);
   }
 
-  /* Specific mobile adjustments to ensure it doesn't clip */
+  /* Zoom States */
+  &.zoom-left {
+    scale: var(--zoom-scale);
+    transform: translateX(160px);
+  }
+
+  &.zoom-right {
+    scale: var(--zoom-scale);
+    transform: translateX(-160px);
+  }
+
+  /* Specific mobile adjustments */
   @media (max-width: 768px) {
+    --zoom-scale: 1.4;
     --padding: 20px;
     scale: min(
       calc((100vw - var(--padding)) / var(--pokedex-width-open)),
-      calc((100vh - var(--padding)) / var(--pokedex-height)),
+      calc((100vh - 120px) / var(--pokedex-height)),
       0.9
     );
     
-    /* On very small screens when closed, we can afford to be a bit larger */
     &:not(.open) {
       scale: min(
         calc((100vw - var(--padding)) / var(--pokedex-width-closed)),
-        calc((100vh - var(--padding)) / var(--pokedex-height)),
+        calc((100vh - 120px) / var(--pokedex-height)),
         1.1
       );
     }
+
+    &.zoom-left {
+      transform: translateX(120px);
+    }
+
+    &.zoom-right {
+      transform: translateX(-120px);
+    }
+  }
+}
+
+.control-bar {
+  @apply mt-8 flex items-center justify-center gap-6;
+}
+
+.control-btn {
+  @apply w-10 h-10 rounded-full bg-slate-800 border-2 border-slate-700 text-slate-400 
+         flex items-center justify-center transition-all hover:bg-slate-700 hover:text-white 
+         active:scale-90 shadow-lg;
+  
+  &.primary {
+    background-color: var(--pokedex-primary);
+    border-color: var(--pokedex-dark);
+    @apply text-white;
+    &:hover { filter: brightness(1.1); }
+  }
+
+  svg {
+    @apply w-5 h-5;
   }
 }
 
@@ -57,4 +94,22 @@
 @keyframes fadeIn {
   from { opacity: 0; transform: scale(0.9); }
   to { opacity: 1; transform: scale(1); }
+}
+
+.pokedex-body {
+  &.zoom-left { scale: 1.4; transform: translateX(160px); }
+  &.zoom-right { scale: 1.4; transform: translateX(-160px); }
+}
+
+.control-bar {
+  @apply fixed bottom-2 left-1/2 -translate-x-1/2 flex items-center justify-center gap-6 z-[100];
+}
+
+.control-btn {
+  &.primary {
+    background-color: var(--pokedex-primary);
+    border-color: var(--pokedex-dark);
+    @apply w-12 h-12 text-white;
+    &:hover { filter: brightness(1.1); }
+  }
 }

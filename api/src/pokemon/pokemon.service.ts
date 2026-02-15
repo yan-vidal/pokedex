@@ -16,9 +16,10 @@ export class PokemonService {
   async list(dto: GetPokemonsDto): Promise<IPokemonList> {
      const limit = dto.limit ? Number(dto.limit) : 20;
      const offset = dto.offset ? Number(dto.offset) : 0;
+     const search = dto.search;
      
-     this.logger.log(`Fetching pokemons with limit: ${limit}, offset: ${offset}`);
-     return await this.pokemonRepository.findAll(limit, offset);
+     this.logger.log(`Fetching pokemons with limit: ${limit}, offset: ${offset}, search: ${search || 'none'}`);
+     return await this.pokemonRepository.findAll(limit, offset, search);
   }
 
   async get(name: string): Promise<IPokemonDetails> {

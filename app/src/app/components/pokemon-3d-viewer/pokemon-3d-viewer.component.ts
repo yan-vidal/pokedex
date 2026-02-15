@@ -14,13 +14,13 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
       
       @if (isLoading()) {
         <div class="absolute inset-0 flex items-center justify-center bg-black/20">
-          <div class="text-green-400 font-mono text-[10px] animate-pulse">LOADING 3D DATA...</div>
+          <div class="font-mono text-[10px] animate-pulse" [style.color]="'var(--screen-text)'">LOADING 3D DATA...</div>
         </div>
       }
       
       @if (error()) {
         <div class="absolute inset-0 flex items-center justify-center bg-black/40">
-          <div class="text-red-500 font-mono text-[10px] text-center px-4">
+          <div class="font-mono text-[10px] text-center px-4" [style.color]="'var(--screen-text)'" style="opacity: 0.8;">
             ERROR: NO 3D MODEL AVAILABLE
           </div>
         </div>
@@ -81,6 +81,9 @@ export class Pokemon3dViewerComponent implements AfterViewInit, OnDestroy {
     this.controls.enableDamping = true;
     this.controls.autoRotate = false;
     this.controls.enablePan = false;
+    
+    this.controls.minDistance = 1.5;
+    this.controls.maxDistance = 10;
   }
 
   private clearScene() {
@@ -186,6 +189,12 @@ export class Pokemon3dViewerComponent implements AfterViewInit, OnDestroy {
 
     this.camera.position.add(delta);
     this.controls.target.add(delta);
+
+    const limit = 2;
+    this.controls.target.x = Math.max(-limit, Math.min(limit, this.controls.target.x));
+    this.controls.target.y = Math.max(-limit, Math.min(limit, this.controls.target.y));
+    this.controls.target.z = Math.max(-limit, Math.min(limit, this.controls.target.z));
+    
     this.controls.update();
   }
 
@@ -216,6 +225,10 @@ export class Pokemon3dViewerComponent implements AfterViewInit, OnDestroy {
       this.controls.target.set(0, 0, 0);
       this.camera.position.set(0, 0, 5);
       this.controls.update();
+    }
+    if (this.currentModel) {
+      this.currentModel.rotation.set(0, 0, 0);
+      this.currentModel.position.y = 0;
     }
   }
 
