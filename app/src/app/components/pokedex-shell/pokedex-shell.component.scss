@@ -40,7 +40,7 @@
 
   /* Specific mobile adjustments */
   @media (max-width: 768px) {
-    --zoom-scale: 1.4;
+    --zoom-scale: 1.2;
     --padding: 20px;
     scale: min(
       calc((100vw - var(--padding)) / var(--pokedex-width-open)),
@@ -57,33 +57,64 @@
     }
 
     &.zoom-left {
-      transform: translateX(120px);
+      transform: translateX(165px);
     }
 
     &.zoom-right {
-      transform: translateX(-120px);
+      transform: translateX(-165px);
     }
   }
 }
 
 .control-bar {
-  @apply mt-8 flex items-center justify-center gap-6;
+  position: fixed;
+  bottom: calc(0.25rem + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  z-index: 10000;
+  transition: all 0.3s ease;
+  width: auto;
+  pointer-events: auto;
+  padding: 0.5rem;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 9999px;
+  background: rgba(0,0,0,0.2);
 }
 
 .control-btn {
-  @apply w-10 h-10 rounded-full bg-slate-800 border-2 border-slate-700 text-slate-400 
-         flex items-center justify-center transition-all hover:bg-slate-700 hover:text-white 
-         active:scale-90 shadow-lg;
+  @apply w-12 h-12 rounded-full bg-slate-800 border-2 border-slate-600 text-white 
+         flex items-center justify-center transition-all hover:bg-slate-700 
+         active:scale-90 shadow-2xl;
+  
+  @media (max-width: 768px) {
+    @apply w-7 h-7;
+  }
   
   &.primary {
     background-color: var(--pokedex-primary);
     border-color: var(--pokedex-dark);
-    @apply text-white;
+    @apply w-14 h-14;
+    
+    @media (max-width: 768px) {
+      @apply w-9 h-9;
+    }
+    
     &:hover { filter: brightness(1.1); }
   }
 
   svg {
-    @apply w-5 h-5;
+    width: 24px !important;
+    height: 24px !important;
+    display: block;
+
+    @media (max-width: 768px) {
+      width: 14px !important;
+      height: 14px !important;
+    }
   }
 }
 
@@ -94,22 +125,4 @@
 @keyframes fadeIn {
   from { opacity: 0; transform: scale(0.9); }
   to { opacity: 1; transform: scale(1); }
-}
-
-.pokedex-body {
-  &.zoom-left { scale: 1.4; transform: translateX(160px); }
-  &.zoom-right { scale: 1.4; transform: translateX(-160px); }
-}
-
-.control-bar {
-  @apply fixed bottom-2 left-1/2 -translate-x-1/2 flex items-center justify-center gap-6 z-[100];
-}
-
-.control-btn {
-  &.primary {
-    background-color: var(--pokedex-primary);
-    border-color: var(--pokedex-dark);
-    @apply w-12 h-12 text-white;
-    &:hover { filter: brightness(1.1); }
-  }
 }
