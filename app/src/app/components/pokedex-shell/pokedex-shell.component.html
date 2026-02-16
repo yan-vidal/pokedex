@@ -20,6 +20,7 @@
         [pokemon]="selectedPokemon()" 
         [viewMode]="viewMode()"
         [isOpen]="isOpen()"
+        (onToggleView)="toggleView()"
         (onDoubleClick)="handleLeftScreenDoubleClick()">
       </app-left-screen>
 

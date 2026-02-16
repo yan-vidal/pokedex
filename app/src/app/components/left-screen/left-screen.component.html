@@ -92,6 +92,9 @@
                 <div class="absolute top-2 right-2 z-30">
                   <button 
                     (mousedown)="displayMode.set(displayMode() === '2d' ? '3d' : '2d'); $event.stopPropagation()"
+                    (mouseup)="$event.stopPropagation()"
+                    (touchstart)="$event.stopPropagation()"
+                    (touchend)="$event.stopPropagation()"
                     class="hover:opacity-80 text-[10px] w-10 h-6 flex items-center justify-center rounded border font-black transition-all shadow-lg active:scale-95"
                     [style.background-color]="'var(--screen-button-bg)'"
                     [style.color]="'var(--screen-text)'"
@@ -312,8 +315,12 @@
 
       <div class="flex justify-between items-center px-4 pb-2">
         <button (mousedown)="playCry(); $event.stopPropagation()" 
+                (mouseup)="$event.stopPropagation()"
+                (touchstart)="$event.stopPropagation()"
+                (touchend)="$event.stopPropagation()"
                 class="w-6 h-6 rounded-full border-2 border-black flex items-center justify-center active:scale-90 transition-transform shadow-md group"
-                [style.background-color]="'var(--pokedex-primary)'">
+                [style.background-color]="'var(--pokedex-primary)'"
+                title="Play Cry">
           <!-- Professional SVG Speaker Icon with two waves -->
           <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-white" xmlns="http://www.w3.org/2000/svg">
             <path d="M11 5L6 9H2V15H6L11 19V5Z" />
@@ -321,9 +328,24 @@
             <path d="M19.07 4.93C20.9447 6.80528 21.9979 9.34836 21.9979 12.0001C21.9979 14.6519 20.9447 17.195 19.07 19.07" stroke="white" stroke-width="1.5" stroke-linecap="round" fill="none"/>
           </svg>
         </button>
+
+        <!-- Centered Toggle View Button (Styled as physical element) -->
+        <button (mousedown)="sfx.play('pop'); onToggleView.emit(); $event.stopPropagation()" 
+                (mouseup)="$event.stopPropagation()"
+                (touchstart)="$event.stopPropagation()"
+                (touchend)="$event.stopPropagation()"
+                class="flex items-center justify-center w-10 h-6 rounded-full bg-slate-800 border-b-2 border-black/40 shadow-[inset_0_1px_2px_rgba(255,255,255,0.1),0_1px_2px_rgba(0,0,0,0.5)] active:shadow-inner active:translate-y-[1px] transition-all opacity-90 hover:opacity-100"
+                title="Toggle View">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-slate-400">
+            <path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/>
+          </svg>
+        </button>
+
         <div class="flex flex-col gap-1">
-          <div class="w-8 h-1 bg-slate-800 rounded-full transition-transform" [class.vibrate-bar]="cryAudio.isPlaying()"></div>
-          <div class="w-8 h-1 bg-slate-800 rounded-full transition-transform" [class.vibrate-bar]="cryAudio.isPlaying()"></div>
+          <div class="w-8 h-1 bg-slate-800 rounded-full transition-transform" 
+               [class.vibrate-bar]="cryAudio.isPlaying()"></div>
+          <div class="w-8 h-1 bg-slate-800 rounded-full transition-transform" 
+               [class.vibrate-bar]="cryAudio.isPlaying()"></div>
         </div>
       </div>
     </div>
@@ -351,6 +373,10 @@
 
       <!-- Mini Green Screen (Visualizer) - Centered -->
       <div (click)="playCry()" 
+           (mousedown)="$event.stopPropagation()"
+           (mouseup)="$event.stopPropagation()"
+           (touchstart)="$event.stopPropagation()"
+           (touchend)="$event.stopPropagation()"
            class="w-24 h-12 bg-emerald-500/90 rounded border-2 border-slate-800 shadow-[inset_0_0_10px_rgba(0,0,0,0.5)] flex items-center justify-center relative overflow-hidden cursor-pointer active:scale-95 transition-transform -translate-y-1 mx-auto">
         
         @if (themeService.crtEnabled()) {

@@ -56,7 +56,11 @@
                [style.color]="'var(--screen-text)'">
             
             @if (isSearchMode()) {
-              <div class="w-full h-full animate-fade-in">
+              <div class="w-full h-full animate-fade-in"
+                   (mousedown)="$event.stopPropagation()"
+                   (mouseup)="$event.stopPropagation()"
+                   (touchstart)="$event.stopPropagation()"
+                   (touchend)="$event.stopPropagation()">
                 <app-virtual-keyboard (onKeyPress)="handleKeyboardInput($event)"></app-virtual-keyboard>
               </div>
             } @else {

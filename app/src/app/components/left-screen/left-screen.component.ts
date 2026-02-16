@@ -1,4 +1,4 @@
-import { Component, input, signal, ViewChild, ElementRef, inject } from '@angular/core';
+import { Component, input, signal, output, ViewChild, ElementRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IPokemonDetails } from '@shared/interfaces/pokemon.interface';
 import { Pokemon3dViewerComponent } from '../pokemon-3d-viewer/pokemon-3d-viewer.component';
@@ -26,6 +26,8 @@ export class LeftScreenComponent {
   pokemon = input<IPokemonDetails | null>(null);
   viewMode = input<'artwork' | 'details'>('artwork');
   isOpen = input<boolean>(false);
+
+  onToggleView = output<void>();
 
   displayMode = signal<'2d' | '3d'>('3d');
   activeTab = signal<number>(0);
