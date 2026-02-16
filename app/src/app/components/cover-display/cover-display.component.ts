@@ -28,7 +28,7 @@ export class CoverDisplayComponent implements OnInit {
   
   mode = signal<'login' | 'register'>('login');
   errorMessage = signal<string | null>(null);
-  statusMessage = signal<string>('IDENTITY VERIFICATION');
+  statusMessage = signal<string>('LOGIN / REGISTER');
   isLoading = signal(false);
   isShaking = signal<'user' | 'pass' | null>(null);
   isNoticeShaking = signal(false);
