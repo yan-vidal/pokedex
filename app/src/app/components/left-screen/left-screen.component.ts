@@ -37,12 +37,6 @@ export class LeftScreenComponent {
   private lastClickY = 0;
   
   onAreaInteractionStart(event: MouseEvent | TouchEvent): void {
-    // We only need to track the start if we are NOT in 3D view,
-    // as the 3D view has its own isolated click handlers.
-    if (this.viewMode() === 'artwork' && this.displayMode() === '3d') {
-      return;
-    }
-
     if (event instanceof MouseEvent) {
       this.lastClickX = event.clientX;
       this.lastClickY = event.clientY;
@@ -60,18 +54,13 @@ export class LeftScreenComponent {
     if (event instanceof MouseEvent && timeSinceLastClick < 50) {
       return;
     }
-    
-    // Prevent this from firing when the 3D viewer is active, as it has its own detection.
-    if (this.viewMode() === 'artwork' && this.displayMode() === '3d') {
-      return;
-    }
 
     const endX = 'changedTouches' in event ? event.changedTouches[0].clientX : event.clientX;
     const endY = 'changedTouches' in event ? event.changedTouches[0].clientY : event.clientY;
     const dist = Math.sqrt(Math.pow(endX - this.lastClickX, 2) + Math.pow(endY - this.lastClickY, 2));
 
     if (timeSinceLastClick < 350 && dist < 40) {
-      this.interactionService.shellDoubleClick$.next();
+      this.interactionService.shellDoubleClick$.next('left');
       this.lastClickTime = 0;
     } else {
       this.lastClickTime = currentTime;

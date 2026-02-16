@@ -36,8 +36,12 @@ export class PokedexShellComponent implements OnInit {
   accessDeniedTrigger = signal(0);
 
   constructor() {
-    this.interactionService.shellDoubleClick$.subscribe(() => {
-      this.handleLeftScreenDoubleClick();
+    this.interactionService.shellDoubleClick$.subscribe((side) => {
+      if (side === 'left') {
+        this.handleLeftScreenDoubleClick();
+      } else {
+        this.handleRightScreenDoubleClick();
+      }
     });
 
     effect(() => {
@@ -117,6 +121,14 @@ export class PokedexShellComponent implements OnInit {
       this.setZoom('none');
     } else {
       this.setZoom('left');
+    }
+  }
+
+  handleRightScreenDoubleClick(): void {
+    if (this.zoomState() === 'right') {
+      this.setZoom('none');
+    } else {
+      this.setZoom('right');
     }
   }
 

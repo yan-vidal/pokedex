@@ -89,7 +89,7 @@ export class Pokemon3dViewerComponent implements AfterViewInit, OnDestroy {
       );
 
       if (timeSinceLastClick < DBL_CLICK_TIMEOUT && dist < DBL_CLICK_RADIUS) {
-        this.interactionService.shellDoubleClick$.next();
+        this.interactionService.shellDoubleClick$.next('left');
         lastClickTime = 0; // Reset after double click
       } else {
         // First click

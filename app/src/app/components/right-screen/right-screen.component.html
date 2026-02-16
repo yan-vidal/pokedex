@@ -1,4 +1,8 @@
-<div class="absolute inset-0 overflow-hidden rounded-2xl shadow-xl">
+<div class="absolute inset-0 overflow-hidden rounded-2xl shadow-xl"
+     (mousedown)="onAreaInteractionStart($event)"
+     (touchstart)="onAreaInteractionStart($event)"
+     (mouseup)="onAreaInteractionEnd($event)"
+     (touchend)="onAreaInteractionEnd($event)">
     
     <!-- Background Layer with Clip-Path and Gradient -->
     <div class="absolute inset-0 pointer-events-none z-0"
