@@ -8,5 +8,5 @@ const getEnv = (key: string): string | undefined => {
 
 export const environment = {
   production: getEnv('NODE_ENV') === 'production',
-  apiUrl: getEnv('NG_APP_API_URL') || `http://${typeof window !== 'undefined' ? window.location.hostname : 'localhost'}:3000/api`
+  apiUrl: getEnv('NG_APP_API_URL') || '/api'
 };
