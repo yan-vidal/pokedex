@@ -5,7 +5,12 @@ import { provideHttpClient, withInterceptors } from "@angular/common/http";
 
 import { routes } from './pokedex-app.routes';
 import { PokedexAppComponent } from "./pokedex-app.component";
+import { IPokemonService } from "./services/pokemon.service.interface";
 import { PokemonService } from "./services/pokemon.service";
+import { IThemeService } from "./services/theme.service.interface";
+import { ThemeService } from "./services/theme.service";
+import { IPokedexInteractionService } from "./services/pokedex-interaction.service.interface";
+import { PokedexInteractionService } from "./services/pokedex-interaction.service";
 import { PokedexShellComponent } from "./components/pokedex-shell/pokedex-shell.component";
 import { IAuthService } from "./services/auth.service.interface";
 import { AuthService } from "./services/auth.service";
@@ -24,8 +29,10 @@ import { authInterceptor } from "./interceptors/auth.interceptor";
     PokedexShellComponent,
   ],
   providers: [
-    PokemonService,
     provideHttpClient(withInterceptors([authInterceptor])),
+    { provide: IPokemonService, useClass: PokemonService },
+    { provide: IThemeService, useClass: ThemeService },
+    { provide: IPokedexInteractionService, useClass: PokedexInteractionService },
     { provide: IAuthService, useClass: AuthService },
     { provide: ISfxService, useClass: SfxService },
     { provide: IAudioSettingsService, useClass: AudioSettingsService },

@@ -2,10 +2,10 @@ import { Component, input, signal, ViewChild, ElementRef, inject } from '@angula
 import { CommonModule } from '@angular/common';
 import { IPokemonDetails } from '@shared/interfaces/pokemon.interface';
 import { Pokemon3dViewerComponent } from '../pokemon-3d-viewer/pokemon-3d-viewer.component';
-import { PokedexInteractionService } from '../../services/pokedex-interaction.service';
+import { IPokedexInteractionService } from '../../services/pokedex-interaction.service.interface';
 import { ISfxService } from '../../services/sfx.service.interface';
 import { ICryAudioService } from '../../services/cry-audio.service.interface';
-import { ThemeService, PokedexTheme } from '../../services/theme.service';
+import { IThemeService, PokedexTheme } from '../../services/theme.service.interface';
 
 @Component({
   selector: 'app-left-screen',
@@ -17,8 +17,8 @@ import { ThemeService, PokedexTheme } from '../../services/theme.service';
 export class LeftScreenComponent {
   public readonly sfx = inject(ISfxService);
   public readonly cryAudio = inject(ICryAudioService);
-  public readonly themeService = inject(ThemeService);
-  private readonly interactionService = inject(PokedexInteractionService);
+  public readonly themeService = inject(IThemeService);
+  private readonly interactionService = inject(IPokedexInteractionService);
   
   @ViewChild('scrollContainer') scrollContainer!: ElementRef<HTMLDivElement>;
   @ViewChild(Pokemon3dViewerComponent) pokemon3dViewer?: Pokemon3dViewerComponent;

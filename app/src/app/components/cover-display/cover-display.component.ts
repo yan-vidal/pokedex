@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { IAuthService } from '../../services/auth.service.interface';
 import { ISfxService } from '../../services/sfx.service.interface';
 import { IAudioSettingsService } from '../../services/audio-settings.service.interface';
-import { ThemeService } from '../../services/theme.service';
+import { IThemeService } from '../../services/theme.service.interface';
 
 @Component({
   selector: 'app-cover-display',
@@ -17,7 +17,7 @@ export class CoverDisplayComponent implements OnInit {
   private readonly authService = inject(IAuthService);
   public readonly sfx = inject(ISfxService);
   public readonly audioSettings = inject(IAudioSettingsService);
-  public readonly themeService = inject(ThemeService);
+  public readonly themeService = inject(IThemeService);
   
   accessDeniedTrigger = input<number>(0);
 

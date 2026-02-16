@@ -1,7 +1,5 @@
 import { Injectable, signal, effect } from '@angular/core';
-
-export type PokedexTheme = 'red' | 'yellow' | 'green';
-export type ScreenMode = 'dark' | 'retro';
+import { IThemeService, PokedexTheme, ScreenMode } from './theme.service.interface';
 
 interface ThemeColors {
   primary: string;
@@ -13,7 +11,7 @@ interface ThemeColors {
 @Injectable({
   providedIn: 'root'
 })
-export class ThemeService {
+export class ThemeService implements IThemeService {
   private readonly THEME_KEY = 'pokedex_theme';
   private readonly MODE_KEY = 'pokedex_screen_mode';
   private readonly CRT_KEY = 'pokedex_crt_enabled';

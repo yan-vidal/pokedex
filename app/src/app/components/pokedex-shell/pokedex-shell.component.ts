@@ -1,13 +1,13 @@
 import { Component, signal, inject, OnInit, ChangeDetectionStrategy, effect, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { PokemonService } from '../../services/pokemon.service';
+import { IPokemonService } from '../../services/pokemon.service.interface';
 import { LeftScreenComponent } from '../left-screen/left-screen.component';
 import { RightScreenComponent } from '../right-screen/right-screen.component';
 import { CoverDisplayComponent } from '../cover-display/cover-display.component';
 import { IPokemon, IPokemonDetails } from '@shared/interfaces/pokemon.interface';
 import { IAuthService } from '../../services/auth.service.interface';
 import { ISfxService } from '../../services/sfx.service.interface';
-import { PokedexInteractionService } from '../../services/pokedex-interaction.service';
+import { IPokedexInteractionService } from '../../services/pokedex-interaction.service.interface';
 
 @Component({
   selector: 'app-pokedex-shell',
@@ -18,10 +18,10 @@ import { PokedexInteractionService } from '../../services/pokedex-interaction.se
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PokedexShellComponent implements OnInit {
-  private readonly pokemonService = inject(PokemonService);
+  private readonly pokemonService = inject(IPokemonService);
   private readonly authService = inject(IAuthService);
   private readonly sfx = inject(ISfxService);
-  private readonly interactionService = inject(PokedexInteractionService);
+  private readonly interactionService = inject(IPokedexInteractionService);
 
   isOpen = signal(false);
   zoomState = signal<'none' | 'left' | 'right'>('none');

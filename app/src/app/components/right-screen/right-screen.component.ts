@@ -4,7 +4,7 @@ import { IPokemon, IPokemonDetails } from '@shared/interfaces/pokemon.interface'
 import { ISfxService } from '../../services/sfx.service.interface';
 import { VirtualKeyboardComponent } from '../virtual-keyboard/virtual-keyboard.component';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
-import { ThemeService } from '../../services/theme.service';
+import { IThemeService } from '../../services/theme.service.interface';
 
 @Component({
   selector: 'app-right-screen',
@@ -16,7 +16,7 @@ import { ThemeService } from '../../services/theme.service';
 })
 export class RightScreenComponent {
   public readonly sfx = inject(ISfxService);
-  public readonly themeService = inject(ThemeService);
+  public readonly themeService = inject(IThemeService);
   @ViewChild('scrollContainer') scrollContainer!: ElementRef<HTMLDivElement>;
 
   protected readonly Math = Math;

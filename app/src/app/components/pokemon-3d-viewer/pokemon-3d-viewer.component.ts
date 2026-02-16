@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { PokedexInteractionService } from '../../services/pokedex-interaction.service';
+import { IPokedexInteractionService } from '../../services/pokedex-interaction.service.interface';
 
 @Component({
   selector: 'app-pokemon-3d-viewer',
@@ -46,7 +46,7 @@ export class Pokemon3dViewerComponent implements AfterViewInit, OnDestroy {
   isLoading = signal(false);
   error = signal<string | null>(null);
 
-  private readonly interactionService = inject(PokedexInteractionService);
+  private readonly interactionService = inject(IPokedexInteractionService);
 
   constructor() {
     effect(() => {
