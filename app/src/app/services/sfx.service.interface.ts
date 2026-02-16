@@ -1,5 +1,5 @@
 export abstract class ISfxService {
-  abstract play(type: SoundType): void;
+  abstract play(type: SoundType, volumeOverride?: number): void;
 }
 
 export type SoundType = 

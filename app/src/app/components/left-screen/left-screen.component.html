@@ -341,12 +341,13 @@
           </svg>
         </button>
 
-        <div class="flex flex-col gap-1">
-          <div class="w-8 h-1 bg-slate-800 rounded-full transition-transform" 
-               [class.vibrate-bar]="cryAudio.isPlaying()"></div>
-          <div class="w-8 h-1 bg-slate-800 rounded-full transition-transform" 
-               [class.vibrate-bar]="cryAudio.isPlaying()"></div>
-        </div>
+                <div class="flex flex-col gap-1">
+
+                  <div class="w-8 h-1 bg-slate-800 rounded-full transition-transform" [class.vibrate-bar]="cryAudio.isVibrating()"></div>
+
+                  <div class="w-8 h-1 bg-slate-800 rounded-full transition-transform" [class.vibrate-bar]="cryAudio.isVibrating()"></div>
+
+                </div>
       </div>
     </div>
 

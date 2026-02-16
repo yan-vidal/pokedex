@@ -1,66 +1,104 @@
 import { Injectable, signal, inject, OnDestroy } from '@angular/core';
 import { ICryAudioService } from './cry-audio.service.interface';
 import { IAudioSettingsService } from './audio-settings.service.interface';
+import { IAudioCoreService } from './audio-core.service.interface';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CryAudioService extends ICryAudioService implements OnDestroy {
   private readonly audioSettings = inject(IAudioSettingsService);
+  private readonly audioCore = inject(IAudioCoreService);
 
   override barHeights = signal<number[]>([20, 20, 20, 20, 20, 20, 20]);
   override isPlaying = signal(false);
+  override isVibrating = signal(false);
 
-  private audioCtx: AudioContext | null = null;
   private analyser: AnalyserNode | null = null;
+  private gainNode: GainNode | null = null;
   private sourceNode: MediaElementAudioSourceNode | null = null;
   private audioTag: HTMLAudioElement | null = null;
   private animationFrame: number | null = null;
+  private delayTimeout: any = null;
+
+  constructor() {
+    super();
+    this.initAudioEngine();
+  }
 
   private initAudioEngine() {
     if (this.audioTag) return;
 
+    const ctx = this.audioCore.getContext();
+    if (!ctx) return;
+
     this.audioTag = new Audio();
     this.audioTag.crossOrigin = "anonymous";
+    this.audioTag.preload = "auto";
     
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    this.audioCtx = new AudioContextClass();
-    this.analyser = this.audioCtx.createAnalyser();
+    this.analyser = ctx.createAnalyser();
     this.analyser.fftSize = 256;
     this.analyser.smoothingTimeConstant = 0.6;
 
-    this.sourceNode = this.audioCtx.createMediaElementSource(this.audioTag);
-    this.sourceNode.connect(this.analyser);
-    this.analyser.connect(this.audioCtx.destination);
+    this.gainNode = ctx.createGain();
+
+    try {
+      this.sourceNode = ctx.createMediaElementSource(this.audioTag);
+      
+      this.sourceNode.connect(this.analyser);
+      this.analyser.connect(this.gainNode);
+      this.gainNode.connect(ctx.destination);
+    } catch (e) {
+      console.warn('Audio graph connection failed', e);
+    }
 
     this.audioTag.onended = () => this.stop();
   }
 
-  override play(url: string): void {
+  override async play(url: string): Promise<void> {
     if (!url) return;
 
     this.initAudioEngine();
     this.stop();
 
-    if (this.audioCtx?.state === 'suspended') {
-      this.audioCtx.resume();
+    const ctx = this.audioCore.getContext();
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume();
     }
 
-    this.audioTag!.src = url;
-    this.audioTag!.volume = this.audioSettings.criesVolume();
-    this.isPlaying.set(true);
-    
-    this.audioTag!.play().then(() => {
-      this.startAnalysisLoop();
-    }).catch(err => {
-      console.warn('Pokemon cry play failed', err);
-      this.isPlaying.set(false);
-    });
+    if (this.audioTag && this.gainNode) {
+      this.audioTag.src = url;
+      
+      const targetVolume = this.audioSettings.criesVolume() * 0.3;
+      this.gainNode.gain.setValueAtTime(targetVolume, ctx!.currentTime);
+      
+      this.isPlaying.set(true);
+      
+      this.audioTag.play().then(() => {
+        if (this.delayTimeout) clearTimeout(this.delayTimeout);
+        this.delayTimeout = setTimeout(() => {
+          if (this.isPlaying()) {
+            this.isVibrating.set(true);
+            this.startAnalysisLoop();
+          }
+        }, 350);
+      }).catch(err => {
+        console.warn('Pokemon cry play failed', err);
+        this.isPlaying.set(false);
+      });
+    }
   }
 
   override stop(): void {
     this.isPlaying.set(false);
+    this.isVibrating.set(false);
     this.barHeights.set([20, 20, 20, 20, 20, 20, 20]);
+    
+    if (this.delayTimeout) {
+      clearTimeout(this.delayTimeout);
+      this.delayTimeout = null;
+    }
+
     if (this.audioTag) {
       this.audioTag.pause();
     }
@@ -110,8 +148,5 @@ export class CryAudioService extends ICryAudioService implements OnDestroy {
 
   ngOnDestroy() {
     this.stop();
-    if (this.audioCtx) {
-      this.audioCtx.close();
-    }
   }
 }

@@ -10,7 +10,7 @@ export class AudioSettingsService extends IAudioSettingsService {
 
   override uiVolume = signal(this.loadVolume(this.UI_VOLUME_KEY, 1.0));
   
-  override criesVolume = signal(this.loadVolume(this.CRIES_VOLUME_KEY, 1.0));
+  override criesVolume = signal(this.loadVolume(this.CRIES_VOLUME_KEY, 0.4));
 
   override setUiVolume(value: number) {
     const clamped = this.clamp(value);

@@ -231,14 +231,17 @@ export class CoverDisplayComponent implements OnInit {
 
   onUiVolumeChange(event: Event) {
     const target = event.target as HTMLInputElement;
-    this.audioSettings.setUiVolume(parseFloat(target.value));
-    this.playVolumePreview();
+    const vol = parseFloat(target.value);
+    this.audioSettings.setUiVolume(vol);
+    this.playVolumePreview(vol);
   }
 
   onCriesVolumeChange(event: Event) {
     const target = event.target as HTMLInputElement;
-    this.audioSettings.setCriesVolume(parseFloat(target.value));
-    this.playVolumePreview();
+    const vol = parseFloat(target.value);
+    this.audioSettings.setCriesVolume(vol);
+    // Boost feedback for Cries to match their higher perceived volume
+    this.playVolumePreview(vol * 2);
   }
 
   onSliderPointerDown(event: PointerEvent) {
@@ -254,10 +257,10 @@ export class CoverDisplayComponent implements OnInit {
   }
 
   private previewTimeout: any;
-  private playVolumePreview() {
+  private playVolumePreview(vol: number) {
     if (this.previewTimeout) return;
     
-    this.sfx.play('pop');
+    this.sfx.play('pop', vol);
     this.previewTimeout = setTimeout(() => {
       this.previewTimeout = null;
     }, 100);

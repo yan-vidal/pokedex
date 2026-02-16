@@ -1,16 +1,19 @@
 import { Injectable, inject } from '@angular/core';
 import { ISfxService, SoundType } from './sfx.service.interface';
 import { IAudioSettingsService } from './audio-settings.service.interface';
+import { IAudioCoreService } from './audio-core.service.interface';
 
 @Injectable({
   providedIn: 'root'
 })
 export class SfxService implements ISfxService {
   private readonly settings = inject(IAudioSettingsService);
-  private audioCtx: AudioContext | null = null;
+  private readonly audioCore = inject(IAudioCoreService);
+
+  private volumeOverride: number | null = null;
 
   private get volume() { 
-    return Math.max(0.0001, this.settings.uiVolume()); 
+    return this.volumeOverride ?? Math.max(0.0001, this.settings.uiVolume()); 
   }
 
   private readonly soundStrategies: Record<SoundType, (ctx: AudioContext, now: number) => void> = {
@@ -202,32 +205,24 @@ export class SfxService implements ISfxService {
     'zoom-in': (ctx, now) => {
       const { osc, gain } = this.createNodes(ctx);
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(400, now);
-      osc.frequency.exponentialRampToValueAtTime(1200, now + 0.2);
-      gain.gain.setValueAtTime(0.1 * this.volume, now);
-      gain.gain.exponentialRampToValueAtTime(0.001 * this.volume, now + 0.2);
-      this.startAndStop(osc, now, 0.2);
+      osc.frequency.setValueAtTime(500, now);
+      osc.frequency.exponentialRampToValueAtTime(900, now + 0.1);
+      gain.gain.setValueAtTime(0.05 * this.volume, now);
+      gain.gain.exponentialRampToValueAtTime(0.01 * this.volume, now + 0.4);
+      this.startAndStop(osc, now, 0.4);
     },
 
     /** Digital descending sweep for zooming out */
     'zoom-out': (ctx, now) => {
       const { osc, gain } = this.createNodes(ctx);
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(1200, now);
-      osc.frequency.exponentialRampToValueAtTime(400, now + 0.2);
-      gain.gain.setValueAtTime(0.1 * this.volume, now);
-      gain.gain.exponentialRampToValueAtTime(0.001 * this.volume, now + 0.2);
-      this.startAndStop(osc, now, 0.2);
+      osc.frequency.setValueAtTime(900, now);
+      osc.frequency.exponentialRampToValueAtTime(500, now + 0.1);
+      gain.gain.setValueAtTime(0.05 * this.volume, now);
+      gain.gain.exponentialRampToValueAtTime(0.01 * this.volume, now + 0.4);
+      this.startAndStop(osc, now, 0.4);
     }
   };
-
-  private initAudio() {
-    if (!this.audioCtx) {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (AudioContextClass) this.audioCtx = new AudioContextClass();
-    }
-    if (this.audioCtx?.state === 'suspended') this.audioCtx.resume();
-  }
 
   private createNodes(ctx: AudioContext) {
     const osc = ctx.createOscillator();
@@ -242,14 +237,21 @@ export class SfxService implements ISfxService {
     osc.stop(now + duration);
   }
 
-  play(type: SoundType) {
+  play(type: SoundType, volumeOverride?: number) {
     try {
-      this.initAudio();
-      if (!this.audioCtx) return;
+      const ctx = this.audioCore.getContext();
+      if (!ctx) return;
+
+      this.volumeOverride = volumeOverride !== undefined ? volumeOverride : null;
+
       const strategy = this.soundStrategies[type];
-      if (strategy) strategy(this.audioCtx, this.audioCtx.currentTime);
+      if (strategy) {
+        strategy(ctx, ctx.currentTime);
+      }
+
+      this.volumeOverride = null;
     } catch (e) {
-      console.warn("Sfx error inhibited", e);
+      console.warn(`Failed to play sound effect: ${type}`, e);
     }
   }
 }
