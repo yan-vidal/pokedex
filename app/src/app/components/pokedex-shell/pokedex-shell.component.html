@@ -19,7 +19,8 @@
         class="z-[60]"
         [pokemon]="selectedPokemon()" 
         [viewMode]="viewMode()"
-        [isOpen]="isOpen()">
+        [isOpen]="isOpen()"
+        (onDoubleClick)="handleLeftScreenDoubleClick()">
       </app-left-screen>
 
 

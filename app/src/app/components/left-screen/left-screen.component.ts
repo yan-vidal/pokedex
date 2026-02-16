@@ -2,6 +2,7 @@ import { Component, input, signal, ViewChild, ElementRef, inject } from '@angula
 import { CommonModule } from '@angular/common';
 import { IPokemonDetails } from '@shared/interfaces/pokemon.interface';
 import { Pokemon3dViewerComponent } from '../pokemon-3d-viewer/pokemon-3d-viewer.component';
+import { PokedexInteractionService } from '../../services/pokedex-interaction.service';
 import { ISfxService } from '../../services/sfx.service.interface';
 import { ICryAudioService } from '../../services/cry-audio.service.interface';
 import { ThemeService, PokedexTheme } from '../../services/theme.service';
@@ -17,6 +18,7 @@ export class LeftScreenComponent {
   public readonly sfx = inject(ISfxService);
   public readonly cryAudio = inject(ICryAudioService);
   public readonly themeService = inject(ThemeService);
+  private readonly interactionService = inject(PokedexInteractionService);
   
   @ViewChild('scrollContainer') scrollContainer!: ElementRef<HTMLDivElement>;
   @ViewChild(Pokemon3dViewerComponent) pokemon3dViewer?: Pokemon3dViewerComponent;
@@ -29,6 +31,52 @@ export class LeftScreenComponent {
   activeTab = signal<number>(0);
   tabs = ['BIOS', 'STATS', 'MOVES', 'DATA'];
   isLargeIndicatorFlashing = signal(false);
+
+  private lastClickTime = 0;
+  private lastClickX = 0;
+  private lastClickY = 0;
+  
+  onAreaInteractionStart(event: MouseEvent | TouchEvent): void {
+    // We only need to track the start if we are NOT in 3D view,
+    // as the 3D view has its own isolated click handlers.
+    if (this.viewMode() === 'artwork' && this.displayMode() === '3d') {
+      return;
+    }
+
+    if (event instanceof MouseEvent) {
+      this.lastClickX = event.clientX;
+      this.lastClickY = event.clientY;
+    } else if (event.touches.length > 0) {
+      this.lastClickX = event.touches[0].clientX;
+      this.lastClickY = event.touches[0].clientY;
+    }
+  }
+
+  onAreaInteractionEnd(event: MouseEvent | TouchEvent): void {
+    const currentTime = Date.now();
+    const timeSinceLastClick = currentTime - this.lastClickTime;
+
+    // Guard against emulated mouse events on mobile
+    if (event instanceof MouseEvent && timeSinceLastClick < 50) {
+      return;
+    }
+    
+    // Prevent this from firing when the 3D viewer is active, as it has its own detection.
+    if (this.viewMode() === 'artwork' && this.displayMode() === '3d') {
+      return;
+    }
+
+    const endX = 'changedTouches' in event ? event.changedTouches[0].clientX : event.clientX;
+    const endY = 'changedTouches' in event ? event.changedTouches[0].clientY : event.clientY;
+    const dist = Math.sqrt(Math.pow(endX - this.lastClickX, 2) + Math.pow(endY - this.lastClickY, 2));
+
+    if (timeSinceLastClick < 350 && dist < 40) {
+      this.interactionService.shellDoubleClick$.next();
+      this.lastClickTime = 0;
+    } else {
+      this.lastClickTime = currentTime;
+    }
+  }
 
   changeTheme(theme: PokedexTheme) {
     this.sfx.play('pop');
@@ -60,6 +108,7 @@ export class LeftScreenComponent {
   }
 
   onJoystickStart(event: PointerEvent) {
+    this.lastClickTime = 0;
     const target = event.currentTarget as HTMLElement;
     target.setPointerCapture(event.pointerId);
     this.isDraggingJoystick = true;
@@ -115,6 +164,7 @@ export class LeftScreenComponent {
   }
 
   onDPadPress(dir: 'up' | 'down' | 'left' | 'right') {
+    this.lastClickTime = 0;
     this.sfx.play('click');
     this.pressedDir.set(dir);
     if (dir === 'up' || dir === 'down') this.scrollContent(dir);
