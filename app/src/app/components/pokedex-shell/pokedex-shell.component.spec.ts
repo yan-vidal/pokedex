@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PokedexShellComponent } from './pokedex-shell.component';
 import { IPokemonService } from '../../services/pokemon.service.interface';
-import { IPokedexInteractionService } from '../../services/pokedex-interaction.service.interface';
+import { IPokedexInteractionService, PokedexSide } from '../../services/pokedex-interaction.service.interface';
 import { IAuthService } from '../../services/auth.service.interface';
 import { ISfxService } from '../../services/sfx.service.interface';
 import { ICryAudioService } from '../../services/cry-audio.service.interface';
@@ -38,7 +38,7 @@ describe('PokedexShellComponent', () => {
     };
 
     mockInteractionService = {
-      shellDoubleClick$: new Subject<void>()
+      shellDoubleClick$: new Subject<PokedexSide>()
     } as IPokedexInteractionService;
 
     mockSfxService = jasmine.createSpyObj('ISfxService', ['play']);
@@ -46,6 +46,7 @@ describe('PokedexShellComponent', () => {
     mockCryService = {
       play: jasmine.createSpy('play'),
       isPlaying: signal(false),
+      isVibrating: signal(false),
       barHeights: signal([20, 20, 20, 20, 20, 20, 20])
     } as Partial<ICryAudioService>;
 

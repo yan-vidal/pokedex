@@ -4,7 +4,7 @@ import { IPokemonDetails } from '@shared/interfaces/pokemon.interface';
 import { ISfxService } from '../../services/sfx.service.interface';
 import { ICryAudioService } from '../../services/cry-audio.service.interface';
 import { IThemeService, PokedexTheme, ScreenMode } from '../../services/theme.service.interface';
-import { IPokedexInteractionService } from '../../services/pokedex-interaction.service.interface';
+import { IPokedexInteractionService, PokedexSide } from '../../services/pokedex-interaction.service.interface';
 import { signal } from '@angular/core';
 import { Subject } from 'rxjs';
 
@@ -16,7 +16,8 @@ describe('LeftScreenComponent', () => {
     const mockSfx: Partial<ISfxService> = { play: jasmine.createSpy('play') };
     const mockCry: Partial<ICryAudioService> = { 
       play: jasmine.createSpy('play'),
-      isPlaying: signal(false)
+      isPlaying: signal(false),
+      isVibrating: signal(false)
     };
     const mockTheme: Partial<IThemeService> = {
       currentTheme: signal('red' as PokedexTheme),
@@ -26,7 +27,7 @@ describe('LeftScreenComponent', () => {
       toggleScreenMode: jasmine.createSpy('toggleScreenMode'),
       toggleCrt: jasmine.createSpy('toggleCrt')
     };
-    const mockInteraction: Partial<IPokedexInteractionService> = { shellDoubleClick$: new Subject<void>() };
+    const mockInteraction: Partial<IPokedexInteractionService> = { shellDoubleClick$: new Subject<PokedexSide>() };
 
     await TestBed.configureTestingModule({
       imports: [LeftScreenComponent],
