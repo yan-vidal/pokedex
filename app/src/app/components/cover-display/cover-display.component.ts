@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { IAuthService } from '../../services/auth.service.interface';
 import { ISfxService } from '../../services/sfx.service.interface';
 import { IAudioSettingsService } from '../../services/audio-settings.service.interface';
-import { ThemeService } from '../../services/theme.service';
+import { IThemeService } from '../../services/theme.service.interface';
 
 @Component({
   selector: 'app-cover-display',
@@ -17,7 +17,7 @@ export class CoverDisplayComponent implements OnInit {
   private readonly authService = inject(IAuthService);
   public readonly sfx = inject(ISfxService);
   public readonly audioSettings = inject(IAudioSettingsService);
-  public readonly themeService = inject(ThemeService);
+  public readonly themeService = inject(IThemeService);
   
   accessDeniedTrigger = input<number>(0);
 
@@ -28,7 +28,7 @@ export class CoverDisplayComponent implements OnInit {
   
   mode = signal<'login' | 'register'>('login');
   errorMessage = signal<string | null>(null);
-  statusMessage = signal<string>('IDENTITY VERIFICATION');
+  statusMessage = signal<string>('LOGIN / REGISTER');
   isLoading = signal(false);
   isShaking = signal<'user' | 'pass' | null>(null);
   isNoticeShaking = signal(false);
@@ -231,14 +231,17 @@ export class CoverDisplayComponent implements OnInit {
 
   onUiVolumeChange(event: Event) {
     const target = event.target as HTMLInputElement;
-    this.audioSettings.setUiVolume(parseFloat(target.value));
-    this.playVolumePreview();
+    const vol = parseFloat(target.value);
+    this.audioSettings.setUiVolume(vol);
+    this.playVolumePreview(vol);
   }
 
   onCriesVolumeChange(event: Event) {
     const target = event.target as HTMLInputElement;
-    this.audioSettings.setCriesVolume(parseFloat(target.value));
-    this.playVolumePreview();
+    const vol = parseFloat(target.value);
+    this.audioSettings.setCriesVolume(vol);
+    // Boost feedback for Cries to match their higher perceived volume
+    this.playVolumePreview(vol * 2);
   }
 
   onSliderPointerDown(event: PointerEvent) {
@@ -254,10 +257,10 @@ export class CoverDisplayComponent implements OnInit {
   }
 
   private previewTimeout: any;
-  private playVolumePreview() {
+  private playVolumePreview(vol: number) {
     if (this.previewTimeout) return;
     
-    this.sfx.play('pop');
+    this.sfx.play('pop', vol);
     this.previewTimeout = setTimeout(() => {
       this.previewTimeout = null;
     }, 100);

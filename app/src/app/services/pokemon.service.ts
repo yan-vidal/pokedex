@@ -3,11 +3,12 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { IPokemonList, IPokemonDetails } from '@shared/interfaces/pokemon.interface';
 import { environment } from '../../environments/environment';
+import { IPokemonService } from './pokemon.service.interface';
 
 @Injectable({
   providedIn: 'root'
 })
-export class PokemonService {
+export class PokemonService implements IPokemonService {
   private readonly apiUrl = `${environment.apiUrl}/pokemon`;
 
   constructor(private readonly http: HttpClient) {}

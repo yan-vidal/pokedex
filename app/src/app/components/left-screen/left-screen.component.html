@@ -1,10 +1,10 @@
 <div class="relative w-80 h-[520px] rounded-2xl border-4 shadow-2xl flex flex-col p-6 overflow-hidden"
+     (mousedown)="onAreaInteractionStart($event)" 
+     (touchstart)="onAreaInteractionStart($event)"
+     (mouseup)="onAreaInteractionEnd($event)"
+     (touchend)="onAreaInteractionEnd($event)"
      [style.background]="'linear-gradient(135deg, var(--pokedex-primary) 0%, var(--pokedex-primary) 20%, var(--pokedex-dark) 100%)'"
-     [style.border-color]="'var(--pokedex-dark)'"
-     (mousedown)="$event.stopPropagation()"
-     (touchstart)="$event.stopPropagation()"
-     (mouseup)="$event.stopPropagation()"
-     (touchend)="$event.stopPropagation()">
+     [style.border-color]="'var(--pokedex-dark)'">
     
     <!-- Top Relief Illusion (3D Depth) -->
     <svg class="absolute inset-0 w-full h-full pointer-events-none z-0" viewBox="0 0 320 520" preserveAspectRatio="none" style="overflow: visible;">
@@ -53,9 +53,9 @@
       </button>
       <div class="flex gap-2 mt-2">
         <!-- Interactive Theme Buttons -->
-        <button (click)="changeTheme('red')" class="w-3 h-3 bg-[#dc2626] rounded-full border border-black shadow-inner active:scale-90 transition-transform"></button>
-        <button (click)="changeTheme('yellow')" class="w-3 h-3 bg-[#FFD150] rounded-full border border-black shadow-inner active:scale-90 transition-transform"></button>
-        <button (click)="changeTheme('green')" class="w-3 h-3 bg-[#41A67E] rounded-full border border-black shadow-inner active:scale-90 transition-transform"></button>
+        <button (mousedown)="changeTheme('red'); $event.stopPropagation()" class="w-3 h-3 bg-[#dc2626] rounded-full border border-black shadow-inner active:scale-90 transition-transform"></button>
+        <button (mousedown)="changeTheme('yellow'); $event.stopPropagation()" class="w-3 h-3 bg-[#FFD150] rounded-full border border-black shadow-inner active:scale-90 transition-transform"></button>
+        <button (mousedown)="changeTheme('green'); $event.stopPropagation()" class="w-3 h-3 bg-[#41A67E] rounded-full border border-black shadow-inner active:scale-90 transition-transform"></button>
       </div>
     </div>
 
@@ -91,7 +91,10 @@
               @if (viewMode() === 'artwork') {
                 <div class="absolute top-2 right-2 z-30">
                   <button 
-                    (click)="displayMode.set(displayMode() === '2d' ? '3d' : '2d')"
+                    (mousedown)="displayMode.set(displayMode() === '2d' ? '3d' : '2d'); $event.stopPropagation()"
+                    (mouseup)="$event.stopPropagation()"
+                    (touchstart)="$event.stopPropagation()"
+                    (touchend)="$event.stopPropagation()"
                     class="hover:opacity-80 text-[10px] w-10 h-6 flex items-center justify-center rounded border font-black transition-all shadow-lg active:scale-95"
                     [style.background-color]="'var(--screen-button-bg)'"
                     [style.color]="'var(--screen-text)'"
@@ -108,12 +111,20 @@
                     class="w-44 h-44 object-contain drop-shadow-[0_0_15px_rgba(255,255,255,0.4)] animate-fade-in"
                   >
                 } @else {
-                  <div class="w-full h-full animate-fade-in relative">
+                  <div class="w-full h-full animate-fade-in relative z-20"
+                       style="touch-action: none;"
+                       (mousedown)="$event.stopPropagation()"
+                       (touchstart)="$event.stopPropagation()"
+                       (touchmove)="$event.stopPropagation()"
+                       (mouseup)="$event.stopPropagation()"
+                       (touchend)="$event.stopPropagation()">
                     <app-pokemon-3d-viewer [modelUrl]="pk.model3d"></app-pokemon-3d-viewer>
                     
                     <!-- Recenter Button -->
                     <button 
                       (click)="recenter3d()"
+                      (mousedown)="$event.stopPropagation()"
+                      (touchstart)="$event.stopPropagation()"
                       class="absolute bottom-2 right-2 z-30 hover:opacity-80 w-7 h-7 flex items-center justify-center rounded border transition-all shadow-lg active:scale-90"
                       [style.background-color]="'var(--screen-button-bg)'"
                       [style.color]="'var(--screen-text)'"
@@ -143,7 +154,7 @@
                        [style.border-bottom-color]="'color-mix(in srgb, var(--screen-text), transparent 80%)'">
                     @for (tab of tabs; track tab; let i = $index) {
                       <button 
-                        (click)="activeTab.set(i)"
+                        (mousedown)="activeTab.set(i); $event.stopPropagation()"
                         class="text-[10px] flex-1 py-1 rounded border transition-all font-black tracking-tight"
                         [style.background-color]="activeTab() === i ? 'var(--screen-text)' : 'transparent'"
                         [style.color]="activeTab() === i ? 'var(--screen-bg)' : 'var(--screen-text)'"
@@ -303,9 +314,13 @@
       </div>
 
       <div class="flex justify-between items-center px-4 pb-2">
-        <button (click)="playCry()" 
+        <button (mousedown)="playCry(); $event.stopPropagation()" 
+                (mouseup)="$event.stopPropagation()"
+                (touchstart)="$event.stopPropagation()"
+                (touchend)="$event.stopPropagation()"
                 class="w-6 h-6 rounded-full border-2 border-black flex items-center justify-center active:scale-90 transition-transform shadow-md group"
-                [style.background-color]="'var(--pokedex-primary)'">
+                [style.background-color]="'var(--pokedex-primary)'"
+                title="Play Cry">
           <!-- Professional SVG Speaker Icon with two waves -->
           <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-white" xmlns="http://www.w3.org/2000/svg">
             <path d="M11 5L6 9H2V15H6L11 19V5Z" />
@@ -313,10 +328,26 @@
             <path d="M19.07 4.93C20.9447 6.80528 21.9979 9.34836 21.9979 12.0001C21.9979 14.6519 20.9447 17.195 19.07 19.07" stroke="white" stroke-width="1.5" stroke-linecap="round" fill="none"/>
           </svg>
         </button>
-        <div class="flex flex-col gap-1">
-          <div class="w-8 h-1 bg-slate-800 rounded-full transition-transform" [class.vibrate-bar]="cryAudio.isPlaying()"></div>
-          <div class="w-8 h-1 bg-slate-800 rounded-full transition-transform" [class.vibrate-bar]="cryAudio.isPlaying()"></div>
-        </div>
+
+        <!-- Centered Toggle View Button (Styled as physical element) -->
+        <button (mousedown)="sfx.play('pop'); onToggleView.emit(); $event.stopPropagation()" 
+                (mouseup)="$event.stopPropagation()"
+                (touchstart)="$event.stopPropagation()"
+                (touchend)="$event.stopPropagation()"
+                class="flex items-center justify-center w-10 h-6 rounded-full bg-slate-800 border-b-2 border-black/40 shadow-[inset_0_1px_2px_rgba(255,255,255,0.1),0_1px_2px_rgba(0,0,0,0.5)] active:shadow-inner active:translate-y-[1px] transition-all opacity-90 hover:opacity-100"
+                title="Toggle View">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-slate-400">
+            <path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/>
+          </svg>
+        </button>
+
+                <div class="flex flex-col gap-1">
+
+                  <div class="w-8 h-1 bg-slate-800 rounded-full transition-transform" [class.vibrate-bar]="cryAudio.isVibrating()"></div>
+
+                  <div class="w-8 h-1 bg-slate-800 rounded-full transition-transform" [class.vibrate-bar]="cryAudio.isVibrating()"></div>
+
+                </div>
       </div>
     </div>
 
@@ -329,6 +360,8 @@
            (pointermove)="handleJoystickMove($event)"
            (pointerup)="onJoystickEnd($event)"
            (pointercancel)="onJoystickEnd($event)"
+           (mouseup)="$event.stopPropagation()"
+           (touchend)="$event.stopPropagation()"
            class="w-12 h-12 bg-slate-900 rounded-full border-4 border-slate-800 shadow-xl flex items-center justify-center relative shrink-0 touch-none">
         <div 
           [style.transform]="'translate(' + joystickPos().x + 'px, ' + joystickPos().y + 'px)'"
@@ -341,6 +374,10 @@
 
       <!-- Mini Green Screen (Visualizer) - Centered -->
       <div (click)="playCry()" 
+           (mousedown)="$event.stopPropagation()"
+           (mouseup)="$event.stopPropagation()"
+           (touchstart)="$event.stopPropagation()"
+           (touchend)="$event.stopPropagation()"
            class="w-24 h-12 bg-emerald-500/90 rounded border-2 border-slate-800 shadow-[inset_0_0_10px_rgba(0,0,0,0.5)] flex items-center justify-center relative overflow-hidden cursor-pointer active:scale-95 transition-transform -translate-y-1 mx-auto">
         
         @if (themeService.crtEnabled()) {
@@ -371,17 +408,17 @@
         <!-- Interactive Buttons (Invisible Layout on top) -->
         <div class="absolute inset-0 grid grid-cols-3 grid-rows-3">
           <div class="col-start-2 row-start-1 h-full w-full cursor-pointer" 
-               (mousedown)="onDPadPress('up')" (mouseup)="onDPadRelease()" (mouseleave)="onDPadRelease()"
-               (touchstart)="onDPadPress('up'); $event.preventDefault()" (touchend)="onDPadRelease()"></div>
+               (mousedown)="onDPadPress('up'); $event.stopPropagation()" (mouseup)="onDPadRelease(); $event.stopPropagation()" (mouseleave)="onDPadRelease()"
+               (touchstart)="onDPadPress('up'); $event.preventDefault(); $event.stopPropagation()" (touchend)="onDPadRelease(); $event.stopPropagation()"></div>
           <div class="col-start-2 row-start-3 h-full w-full cursor-pointer" 
-               (mousedown)="onDPadPress('down')" (mouseup)="onDPadRelease()" (mouseleave)="onDPadRelease()"
-               (touchstart)="onDPadPress('down'); $event.preventDefault()" (touchend)="onDPadRelease()"></div>
+               (mousedown)="onDPadPress('down'); $event.stopPropagation()" (mouseup)="onDPadRelease(); $event.stopPropagation()" (mouseleave)="onDPadRelease()"
+               (touchstart)="onDPadPress('down'); $event.preventDefault(); $event.stopPropagation()" (touchend)="onDPadRelease(); $event.stopPropagation()"></div>
           <div class="col-start-1 row-start-2 h-full w-full cursor-pointer" 
-               (mousedown)="onDPadPress('left')" (mouseup)="onDPadRelease()" (mouseleave)="onDPadRelease()"
-               (touchstart)="onDPadPress('left'); $event.preventDefault()" (touchend)="onDPadRelease()"></div>
+               (mousedown)="onDPadPress('left'); $event.stopPropagation()" (mouseup)="onDPadRelease(); $event.stopPropagation()" (mouseleave)="onDPadRelease()"
+               (touchstart)="onDPadPress('left'); $event.preventDefault(); $event.stopPropagation()" (touchend)="onDPadRelease(); $event.stopPropagation()"></div>
           <div class="col-start-3 row-start-2 h-full w-full cursor-pointer" 
-               (mousedown)="onDPadPress('right')" (mouseup)="onDPadRelease()" (mouseleave)="onDPadRelease()"
-               (touchstart)="onDPadPress('right'); $event.preventDefault()" (touchend)="onDPadRelease()"></div>
+               (mousedown)="onDPadPress('right'); $event.stopPropagation()" (mouseup)="onDPadRelease(); $event.stopPropagation()" (mouseleave)="onDPadRelease()"
+               (touchstart)="onDPadPress('right'); $event.preventDefault(); $event.stopPropagation()" (touchend)="onDPadRelease(); $event.stopPropagation()"></div>
           <!-- Center Dot -->
           <div class="col-start-2 row-start-2 flex items-center justify-center">
             <div class="w-2 h-2 bg-black/20 rounded-full"></div>

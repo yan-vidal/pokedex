@@ -1,12 +1,13 @@
 import { Component, signal, inject, OnInit, ChangeDetectionStrategy, effect, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { PokemonService } from '../../services/pokemon.service';
+import { IPokemonService } from '../../services/pokemon.service.interface';
 import { LeftScreenComponent } from '../left-screen/left-screen.component';
 import { RightScreenComponent } from '../right-screen/right-screen.component';
 import { CoverDisplayComponent } from '../cover-display/cover-display.component';
 import { IPokemon, IPokemonDetails } from '@shared/interfaces/pokemon.interface';
 import { IAuthService } from '../../services/auth.service.interface';
 import { ISfxService } from '../../services/sfx.service.interface';
+import { IPokedexInteractionService } from '../../services/pokedex-interaction.service.interface';
 
 @Component({
   selector: 'app-pokedex-shell',
@@ -17,9 +18,10 @@ import { ISfxService } from '../../services/sfx.service.interface';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PokedexShellComponent implements OnInit {
-  private readonly pokemonService = inject(PokemonService);
+  private readonly pokemonService = inject(IPokemonService);
   private readonly authService = inject(IAuthService);
   private readonly sfx = inject(ISfxService);
+  private readonly interactionService = inject(IPokedexInteractionService);
 
   isOpen = signal(false);
   zoomState = signal<'none' | 'left' | 'right'>('none');
@@ -34,6 +36,14 @@ export class PokedexShellComponent implements OnInit {
   accessDeniedTrigger = signal(0);
 
   constructor() {
+    this.interactionService.shellDoubleClick$.subscribe((side) => {
+      if (side === 'left') {
+        this.handleLeftScreenDoubleClick();
+      } else {
+        this.handleRightScreenDoubleClick();
+      }
+    });
+
     effect(() => {
       if (this.authService.isLoggedIn()) {
         untracked(() => this.loadPokemons());
@@ -95,7 +105,7 @@ export class PokedexShellComponent implements OnInit {
     
     this.sfx.play('whoosh');
     this.isOpen.set(open);
-    if (!open) this.zoomState.set('none');
+    this.zoomState.set('none');
   }
 
   toggleOpen(): void {
@@ -104,6 +114,22 @@ export class PokedexShellComponent implements OnInit {
       return;
     }
     this.setOpen(!this.isOpen());
+  }
+
+  handleLeftScreenDoubleClick(): void {
+    if (this.zoomState() === 'left') {
+      this.setZoom('none');
+    } else {
+      this.setZoom('left');
+    }
+  }
+
+  handleRightScreenDoubleClick(): void {
+    if (this.zoomState() === 'right') {
+      this.setZoom('none');
+    } else {
+      this.setZoom('right');
+    }
   }
 
   handleSearch(query: string): void {
@@ -125,28 +151,63 @@ export class PokedexShellComponent implements OnInit {
 
   private dragStartX = 0;
   private dragStartY = 0;
+  private lastClickTime = 0;
   
   onMouseDown(event: MouseEvent | TouchEvent): void {
-    this.dragStartX = 'touches' in event ? event.touches[0].clientX : event.clientX;
-    this.dragStartY = 'touches' in event ? event.touches[0].clientY : event.clientY;
+    if (event instanceof TouchEvent) {
+      this.dragStartX = event.touches[0].clientX;
+      this.dragStartY = event.touches[0].clientY;
+    } else {
+      this.dragStartX = event.clientX;
+      this.dragStartY = event.clientY;
+    }
   }
 
   onMouseUp(event: MouseEvent | TouchEvent): void {
+    const currentTime = Date.now();
+    const timeSinceLastClick = currentTime - this.lastClickTime;
+    
+    // Guard against emulated mouse events on mobile
+    if (event instanceof MouseEvent && timeSinceLastClick < 50) {
+      return;
+    }
+
     const endX = 'touches' in event ? event.changedTouches[0].clientX : event.clientX;
     const endY = 'touches' in event ? event.changedTouches[0].clientY : event.clientY;
     
     const diffX = endX - this.dragStartX;
     const diffY = endY - this.dragStartY;
-
+    
+    // 1. Swipe Logic
     if (Math.abs(diffX) > 80 && Math.abs(diffX) > Math.abs(diffY) * 2) {
-      if (diffX > 0 && !this.isOpen()) {
-        if (!this.authService.isLoggedIn()) {
-          this.accessDeniedTrigger.update(v => v + 1);
-        } else {
-          this.setOpen(true);
+      // ... swipe logic
+      if (!this.isOpen()) {
+        if (diffX > 0) {
+          if (!this.authService.isLoggedIn()) {
+            this.accessDeniedTrigger.update(v => v + 1);
+          } else {
+            this.setOpen(true);
+          }
+        }
+      } else {
+        const currentZoom = this.zoomState();
+        if (diffX < 0) { // Swipe Left (<-)
+          if (currentZoom === 'left') this.setZoom('right');
+          else this.setOpen(false);
+        } else if (diffX > 0) { // Swipe Right (->)
+          if (currentZoom === 'right') this.setZoom('left');
+          else if (currentZoom === 'left') this.setZoom('none');
         }
       }
-      else if (diffX < 0 && this.isOpen()) this.setOpen(false);
+      this.lastClickTime = 0; 
+      return;
+    }
+
+    // 2. Register single click tracking
+    if (Math.abs(diffX) < 15 && Math.abs(diffY) < 15) {
+      this.lastClickTime = currentTime;
+    } else {
+      this.lastClickTime = 0;
     }
   }
 }

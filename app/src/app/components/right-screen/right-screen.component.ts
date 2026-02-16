@@ -4,7 +4,8 @@ import { IPokemon, IPokemonDetails } from '@shared/interfaces/pokemon.interface'
 import { ISfxService } from '../../services/sfx.service.interface';
 import { VirtualKeyboardComponent } from '../virtual-keyboard/virtual-keyboard.component';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
-import { ThemeService } from '../../services/theme.service';
+import { IThemeService } from '../../services/theme.service.interface';
+import { IPokedexInteractionService } from '../../services/pokedex-interaction.service.interface';
 
 @Component({
   selector: 'app-right-screen',
@@ -16,7 +17,8 @@ import { ThemeService } from '../../services/theme.service';
 })
 export class RightScreenComponent {
   public readonly sfx = inject(ISfxService);
-  public readonly themeService = inject(ThemeService);
+  public readonly themeService = inject(IThemeService);
+  private readonly interactionService = inject(IPokedexInteractionService);
   @ViewChild('scrollContainer') scrollContainer!: ElementRef<HTMLDivElement>;
 
   protected readonly Math = Math;
@@ -38,6 +40,10 @@ export class RightScreenComponent {
   
   private searchSubject = new Subject<string>();
   private lastCount = 0;
+
+  private lastClickTime = 0;
+  private lastClickX = 0;
+  private lastClickY = 0;
 
   @HostListener('window:keydown', ['$event'])
   handlePhysicalKeyboard(event: KeyboardEvent) {
@@ -85,6 +91,34 @@ export class RightScreenComponent {
         this.isSelectingPokemon.set(false);
       }
     }, { allowSignalWrites: true });
+  }
+
+  onAreaInteractionStart(event: MouseEvent | TouchEvent): void {
+    if (event instanceof MouseEvent) {
+      this.lastClickX = event.clientX;
+      this.lastClickY = event.clientY;
+    } else if (event.touches.length > 0) {
+      this.lastClickX = event.touches[0].clientX;
+      this.lastClickY = event.touches[0].clientY;
+    }
+  }
+
+  onAreaInteractionEnd(event: MouseEvent | TouchEvent): void {
+    const currentTime = Date.now();
+    const timeSinceLastClick = currentTime - this.lastClickTime;
+
+    if (event instanceof MouseEvent && timeSinceLastClick < 50) return;
+
+    const endX = 'changedTouches' in event ? event.changedTouches[0].clientX : event.clientX;
+    const endY = 'changedTouches' in event ? event.changedTouches[0].clientY : event.clientY;
+    const dist = Math.sqrt(Math.pow(endX - this.lastClickX, 2) + Math.pow(endY - this.lastClickY, 2));
+
+    if (timeSinceLastClick < 350 && dist < 40) {
+      this.interactionService.shellDoubleClick$.next('right');
+      this.lastClickTime = 0;
+    } else {
+      this.lastClickTime = currentTime;
+    }
   }
 
   handlePokemonSelect(name: string) {

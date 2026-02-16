@@ -1,8 +1,9 @@
-import { Component, ElementRef, input, ViewChild, OnDestroy, signal, effect, AfterViewInit, untracked } from '@angular/core';
+import { Component, ElementRef, input, ViewChild, OnDestroy, signal, effect, AfterViewInit, untracked, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { IPokedexInteractionService } from '../../services/pokedex-interaction.service.interface';
 
 @Component({
   selector: 'app-pokemon-3d-viewer',
@@ -45,6 +46,8 @@ export class Pokemon3dViewerComponent implements AfterViewInit, OnDestroy {
   isLoading = signal(false);
   error = signal<string | null>(null);
 
+  private readonly interactionService = inject(IPokedexInteractionService);
+
   constructor() {
     effect(() => {
       const url = this.modelUrl();
@@ -57,6 +60,44 @@ export class Pokemon3dViewerComponent implements AfterViewInit, OnDestroy {
   ngAfterViewInit() {
     this.initThree();
     this.animate();
+
+    // Manual double-click detection is needed here.
+    // The OrbitControls library stops the native 'dblclick' event from propagating,
+    // so we can't listen for it on a parent element.
+    // Instead, we manually check for a second mouseup event within a short time
+    // and distance, and then use our interaction service to notify the shell.
+    let lastClickTime = 0;
+    let lastClickX = 0;
+    let lastClickY = 0;
+    const DBL_CLICK_TIMEOUT = 300;
+    const DBL_CLICK_RADIUS = 20;
+
+    this.renderer.domElement.addEventListener('mousedown', (event) => {
+      // We stop propagation to prevent the shell's global drag/swipe/double-click
+      // logic from firing when interacting with the 3D model.
+      event.stopPropagation();
+    });
+
+    this.renderer.domElement.addEventListener('mouseup', (event) => {
+      event.stopPropagation();
+
+      const currentTime = Date.now();
+      const timeSinceLastClick = currentTime - lastClickTime;
+      const dist = Math.sqrt(
+        Math.pow(event.clientX - lastClickX, 2) + 
+        Math.pow(event.clientY - lastClickY, 2)
+      );
+
+      if (timeSinceLastClick < DBL_CLICK_TIMEOUT && dist < DBL_CLICK_RADIUS) {
+        this.interactionService.shellDoubleClick$.next('left');
+        lastClickTime = 0; // Reset after double click
+      } else {
+        // First click
+        lastClickTime = currentTime;
+        lastClickX = event.clientX;
+        lastClickY = event.clientY;
+      }
+    });
   }
 
   private initThree() {
