@@ -20,7 +20,7 @@ export class PokeApiRepository implements IPokemonRepository, OnApplicationBoots
     private readonly cacheService: ICacheService,
   ) {
     this.baseUrl = this.configService.get<string>('POKEAPI_BASE_URL') || 'https://pokeapi.co/api/v2/pokemon';
-    this.assetsBaseUrl = this.configService.get<string>('POKEMON_3D_ASSETS_BASE_URL') || 'https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/pokemon/glb';
+    this.assetsBaseUrl = this.configService.get<string>('POKEMON_3D_ASSETS_BASE_URL') || 'https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/glb/regular';
   }
 
   async onApplicationBootstrap() {
