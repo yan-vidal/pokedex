@@ -6,7 +6,9 @@ export interface IPokemonAnalysisRequest {
   }[];
   types: string[];
   descriptions: string[];
-  responseMode?: 'text' | 'live' | 'audio';
+  responseMode: 'text' | 'live' | 'audio';
+  ttsProvider?: 'elevenlabs' | 'openai' | 'gemini';
+  ttsMode?: 'fast' | 'quality';
 }
 
 export interface IPokemonAnalysisResponse {

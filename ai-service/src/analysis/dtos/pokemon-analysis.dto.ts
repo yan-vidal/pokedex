@@ -1,4 +1,4 @@
-import { IsString, IsArray, ValidateNested, IsNotEmpty } from 'class-validator';
+import { IsString, IsArray, ValidateNested, IsNotEmpty, IsOptional } from 'class-validator';
 import { Type } from 'class-transformer';
 import { IPokemonAnalysisRequest } from '@shared';
 
@@ -27,4 +27,16 @@ export class PokemonAnalysisDto implements IPokemonAnalysisRequest {
   @IsArray()
   @IsString({ each: true })
   descriptions!: string[];
+
+  @IsString()
+  @IsNotEmpty()
+  responseMode!: 'text' | 'live' | 'audio';
+
+  @IsString()
+  @IsOptional()
+  ttsProvider?: 'elevenlabs' | 'openai' | 'gemini';
+
+  @IsString()
+  @IsOptional()
+  ttsMode?: 'fast' | 'quality';
 }

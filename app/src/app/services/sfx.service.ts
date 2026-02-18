@@ -1,16 +1,21 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, Inject } from '@angular/core';
 import { ISfxService, SoundType } from './sfx.service.interface';
 import { IAudioSettingsService } from './audio-settings.service.interface';
 import { IAudioCoreService } from './audio-core.service.interface';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable()
 export class SfxService implements ISfxService {
-  private readonly settings = inject(IAudioSettingsService);
-  private readonly audioCore = inject(IAudioCoreService);
-
+  private readonly settings: IAudioSettingsService;
+  private readonly audioCore: IAudioCoreService;
   private volumeOverride: number | null = null;
+
+  constructor(
+    @Inject(IAudioSettingsService) settings: IAudioSettingsService,
+    @Inject(IAudioCoreService) audioCore: IAudioCoreService
+  ) {
+    this.settings = settings;
+    this.audioCore = audioCore;
+  }
 
   private get volume() { 
     return this.volumeOverride ?? Math.max(0.0001, this.settings.uiVolume()); 

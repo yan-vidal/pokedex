@@ -1,0 +1,20 @@
+import { InjectionToken } from '@angular/core';
+import { IPokemonService } from '../../services/pokemon.service.interface';
+import { IThemeService } from '../../services/theme.service.interface';
+import { IPokedexInteractionService } from '../../services/pokedex-interaction.service.interface';
+import { IAuthService } from '../../services/auth.service.interface';
+import { ISfxService } from '../../services/sfx.service.interface';
+import { IAudioSettingsService } from '../../services/audio-settings.service.interface';
+import { ICryAudioService } from '../../services/cry-audio.service.interface';
+import { IAudioCoreService } from '../../services/audio-core.service.interface';
+import { IPokedexLiveAudioService } from '../../services/pokedex-live-audio.service.interface';
+
+export const POKEMON_SERVICE = new InjectionToken<IPokemonService>('PokemonService');
+export const THEME_SERVICE = new InjectionToken<IThemeService>('ThemeService');
+export const POKEDEX_INTERACTION_SERVICE = new InjectionToken<IPokedexInteractionService>('PokedexInteractionService');
+export const AUTH_SERVICE = new InjectionToken<IAuthService>('AuthService');
+export const SFX_SERVICE = new InjectionToken<ISfxService>('SfxService');
+export const AUDIO_SETTINGS_SERVICE = new InjectionToken<IAudioSettingsService>('AudioSettingsService');
+export const CRY_AUDIO_SERVICE = new InjectionToken<ICryAudioService>('CryAudioService');
+export const AUDIO_CORE_SERVICE = new InjectionToken<IAudioCoreService>('AudioCoreService');
+export const POKEDEX_LIVE_AUDIO_SERVICE = new InjectionToken<IPokedexLiveAudioService>('PokedexLiveAudioService');

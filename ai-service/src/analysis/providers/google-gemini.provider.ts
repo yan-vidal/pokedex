@@ -5,10 +5,11 @@ import { PromptTemplate } from '@langchain/core/prompts';
 import { StringOutputParser } from '@langchain/core/output_parsers';
 import { GoogleGenAI, Modality } from '@google/genai';
 import { ILLMProvider } from './llm-provider.interface';
+import { ITTSProvider } from './tts-provider.interface';
 import { Readable, PassThrough } from 'stream';
 
 @Injectable()
-export class GoogleGeminiProvider implements ILLMProvider {
+export class GoogleGeminiProvider implements ILLMProvider, ITTSProvider {
   private textModel: ChatGoogleGenerativeAI;
   private nativeAI: GoogleGenAI;
 
@@ -26,30 +27,29 @@ export class GoogleGeminiProvider implements ILLMProvider {
     this.nativeAI = new GoogleGenAI({ apiKey });
   }
 
+  /**
+   * ILLMProvider Implementation (Fallback or direct text mode)
+   */
   async stream(template: string, variables: Record<string, any>, mode: 'text' | 'live' | 'audio'): Promise<AsyncIterable<string> | Readable> {
     if (mode === 'live') return this.streamLiveAudio(template, variables);
-    if (mode === 'audio') return this.generateAnalysisThenTTS(template, variables);
 
     const promptTemplate = PromptTemplate.fromTemplate(template);
     const chain = promptTemplate.pipe(this.textModel).pipe(new StringOutputParser());
     return await chain.stream(variables);
   }
 
-  private async generateAnalysisThenTTS(template: string, variables: Record<string, any>): Promise<Readable> {
+  /**
+   * ITTSProvider Implementation
+   * Converts a string of text into PCM audio chunks
+   */
+  async generateAudioStream(text: string, stream: PassThrough): Promise<void> {
     const startTime = Date.now();
-    console.log(`[AI-SERVICE] [${startTime}] Step 1: Generating technical text analysis...`);
-
-    const promptTemplate = PromptTemplate.fromTemplate(template);
-    const chain = promptTemplate.pipe(this.textModel).pipe(new StringOutputParser());
-    const analysisText = await chain.invoke(variables);
-
-    console.log(`[AI-SERVICE] [${Date.now()}] Step 2: Converting text to high-quality audio...`);
-    console.log(`[AI-SERVICE] Text to TTS: ${analysisText}`);
-
+    console.log(`[GEMINI-TTS] [${startTime}] Synthesizing: "${text.substring(0, 30)}..."`);
+    
     try {
-      const response = await this.nativeAI.models.generateContent({
+      const result = await this.nativeAI.models.generateContentStream({
         model: "gemini-2.5-flash-preview-tts",
-        contents: [{ parts: [{ text: analysisText }] }],
+        contents: [{ parts: [{ text }] }],
         config: {
           responseModalities: ['AUDIO'],
           speechConfig: {
@@ -60,21 +60,31 @@ export class GoogleGeminiProvider implements ILLMProvider {
         },
       });
 
-      const b64Data = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
-      if (!b64Data) throw new Error('No audio data received from Gemini TTS');
-
-      console.log(`[AI-SERVICE] [${Date.now()}] TTS Audio generated! Total Latency: ${Date.now() - startTime}ms`);
-      return Readable.from(Buffer.from(b64Data, 'base64'));
+      let firstChunk = true;
+      for await (const chunk of result) {
+        const b64Data = chunk.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+        if (b64Data) {
+          let audioBuffer = Buffer.from(b64Data, 'base64');
+          
+          // Remove WAV header only on the first chunk of the segment
+          if (firstChunk && audioBuffer.length > 44 && audioBuffer.readInt32BE(0) === 0x52494646) {
+            audioBuffer = audioBuffer.subarray(44);
+            firstChunk = false;
+          }
+          
+          stream.write(audioBuffer);
+        }
+      }
+      console.log(`[GEMINI-TTS] [${Date.now()}] Segment complete in ${Date.now() - startTime}ms`);
     } catch (error) {
       console.error('Gemini TTS Error:', error);
-      throw error;
     }
   }
 
   private async streamLiveAudio(template: string, variables: Record<string, any>): Promise<PassThrough> {
     const passThrough = new PassThrough({ highWaterMark: 1024 });
     const startTime = Date.now();
-    console.log(`[AI-SERVICE] [${startTime}] Connecting to Gemini Live WebSocket...`);
+    console.log(`[GEMINI-LIVE] [${startTime}] Connecting to WebSocket...`);
     
     let fullContext = template;
     for (const [key, value] of Object.entries(variables)) {
@@ -99,7 +109,7 @@ export class GoogleGeminiProvider implements ILLMProvider {
               for (const part of message.serverContent.modelTurn.parts) {
                 if (part.inlineData?.data) {
                   if (!firstChunkSent) {
-                    console.log(`[AI-SERVICE] [${Date.now()}] First audio chunk received from Google! Latency: ${Date.now() - startTime}ms`);
+                    console.log(`[GEMINI-LIVE] [${Date.now()}] First audio received! Latency: ${Date.now() - startTime}ms`);
                     firstChunkSent = true;
                   }
                   passThrough.write(Buffer.from(part.inlineData.data, 'base64'));
@@ -107,7 +117,6 @@ export class GoogleGeminiProvider implements ILLMProvider {
               }
             }
             if (message.serverContent?.turnComplete) {
-              console.log(`[AI-SERVICE] [${Date.now()}] Turn complete.`);
               passThrough.end();
             }
           },
@@ -119,7 +128,6 @@ export class GoogleGeminiProvider implements ILLMProvider {
         },
       });
 
-      console.log(`[AI-SERVICE] [${Date.now()}] WebSocket connected. Triggering talk...`);
       session.sendClientContent({ turns: ["Descreva."], turnComplete: true });
       return passThrough;
     } catch (error) {

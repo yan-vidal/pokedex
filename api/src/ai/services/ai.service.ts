@@ -30,8 +30,10 @@ export class AIService implements IAIService {
                     value: s.base_stat
                 })),
                 types: pokemonDetails.types.map(t => t.type.name),
-                descriptions: (pokemonDetails.flavor_texts || []).slice(0, 2),
-                responseMode: mode
+                descriptions: (pokemonDetails.flavor_texts || []),
+                responseMode: mode,
+                ttsProvider: 'openai',
+                ttsMode: 'fast'
             };
 
             const result = await this.aiRepository.getAnalysisStream(analysisRequest);

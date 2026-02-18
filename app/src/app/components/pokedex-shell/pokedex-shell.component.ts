@@ -1,4 +1,4 @@
-import { Component, signal, inject, OnInit, ChangeDetectionStrategy, effect, untracked } from '@angular/core';
+import { Component, signal, OnInit, ChangeDetectionStrategy, effect, untracked, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IPokemonService } from '../../services/pokemon.service.interface';
 import { LeftScreenComponent } from '../left-screen/left-screen.component';
@@ -20,12 +20,12 @@ import { IPokedexLiveAudioService } from '../../services/pokedex-live-audio.serv
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PokedexShellComponent implements OnInit {
-  private readonly pokemonService = inject(IPokemonService);
-  private readonly authService = inject(IAuthService);
-  private readonly sfx = inject(ISfxService);
-  private readonly interactionService = inject(IPokedexInteractionService);
-  private readonly voiceService = inject(PokedexVoiceService);
-  private readonly liveAudioService = inject(IPokedexLiveAudioService);
+  private readonly pokemonService: IPokemonService;
+  private readonly authService: IAuthService;
+  private readonly sfx: ISfxService;
+  private readonly interactionService: IPokedexInteractionService;
+  private readonly voiceService: PokedexVoiceService;
+  private readonly liveAudioService: IPokedexLiveAudioService;
 
   isOpen = signal(false);
   zoomState = signal<'none' | 'left' | 'right'>('none');
@@ -39,7 +39,21 @@ export class PokedexShellComponent implements OnInit {
 
   accessDeniedTrigger = signal(0);
 
-  constructor() {
+  constructor(
+    @Inject(IPokemonService) pokemonService: IPokemonService,
+    @Inject(IAuthService) authService: IAuthService,
+    @Inject(ISfxService) sfx: ISfxService,
+    @Inject(IPokedexInteractionService) interactionService: IPokedexInteractionService,
+    @Inject(IPokedexLiveAudioService) liveAudioService: IPokedexLiveAudioService,
+    voiceService: PokedexVoiceService
+  ) {
+    this.pokemonService = pokemonService;
+    this.authService = authService;
+    this.sfx = sfx;
+    this.interactionService = interactionService;
+    this.liveAudioService = liveAudioService;
+    this.voiceService = voiceService;
+
     this.interactionService.shellDoubleClick$.subscribe((side) => {
       if (side === 'left') {
         this.handleLeftScreenDoubleClick();

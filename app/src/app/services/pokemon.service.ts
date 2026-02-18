@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { IPokemonList, IPokemonDetails } from '@shared/interfaces/pokemon.interface';
@@ -7,17 +7,20 @@ import { IPokemonService } from './pokemon.service.interface';
 import { PokedexVoiceService } from './pokedex-voice.service';
 import { IAuthService } from './auth.service.interface';
 import { IPokedexLiveAudioService } from './pokedex-live-audio.service.interface';
+import { IPokedexInteractionService } from './pokedex-interaction.service.interface';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable()
 export class PokemonService implements IPokemonService {
-  private readonly http = inject(HttpClient);
-  private readonly voiceService = inject(PokedexVoiceService);
-  private readonly liveAudioService = inject(IPokedexLiveAudioService);
-  private readonly authService = inject(IAuthService);
   private readonly apiUrl = `${environment.apiUrl}/pokemon`;
   private readonly aiApiUrl = `${environment.apiUrl}/ai/analyze`;
+
+  constructor(
+    private readonly http: HttpClient,
+    private readonly voiceService: PokedexVoiceService,
+    @Inject(IPokedexLiveAudioService) private readonly liveAudioService: IPokedexLiveAudioService,
+    @Inject(IAuthService) private readonly authService: IAuthService,
+    @Inject(IPokedexInteractionService) private readonly interactionService: IPokedexInteractionService
+  ) {}
 
   getPokemons(limit: number = 20, offset: number = 0, search?: string): Observable<IPokemonList> {
     const params: any = { limit, offset };
@@ -37,6 +40,8 @@ export class PokemonService implements IPokemonService {
     try {
       this.voiceService.stop();
       this.liveAudioService.stop();
+      this.interactionService.setThinking(true);
+      this.interactionService.setSpeaking(false);
 
       const response = await fetch(this.aiApiUrl, {
         method: 'POST',
@@ -44,23 +49,26 @@ export class PokemonService implements IPokemonService {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ name, responseMode: mode })
+        body: JSON.stringify({ 
+          name, 
+          responseMode: mode,
+          ttsProvider: 'gemini',
+          ttsMode: 'quality'
+        })
       });
 
-      if (!response.ok) throw new Error('Failed to fetch analysis');
-
-      if (mode === 'audio') {
-        const blob = await response.blob();
-        const arrayBuffer = await blob.arrayBuffer();
-        console.log(`[FRONT] [${Date.now()}] TTS Audio received! Size: ${blob.size} bytes. Latency: ${Date.now() - startTime}ms`);
-        await this.liveAudioService.playChunk(arrayBuffer);
-        return;
+      if (!response.ok) {
+        this.interactionService.setThinking(false);
+        throw new Error('Failed to fetch analysis');
       }
 
       const reader = response.body?.getReader();
-      if (!reader) return;
+      if (!reader) {
+        this.interactionService.setThinking(false);
+        return;
+      }
 
-      if (mode === 'live') {
+      if (mode === 'live' || mode === 'audio') {
         let firstByteReceived = false;
         while (true) {
           const { done, value } = await reader.read();
@@ -69,6 +77,8 @@ export class PokemonService implements IPokemonService {
           if (!firstByteReceived) {
             console.log(`[FRONT] [${Date.now()}] First audio bytes received! Latency: ${Date.now() - startTime}ms`);
             firstByteReceived = true;
+            this.interactionService.setThinking(false);
+            this.interactionService.setSpeaking(true);
           }
           
           await this.liveAudioService.playChunk(value.buffer);
@@ -76,9 +86,18 @@ export class PokemonService implements IPokemonService {
       } else {
         const decoder = new TextDecoder();
         let sentenceBuffer = '';
+        let firstChunk = true;
+
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
+
+          if (firstChunk) {
+            this.interactionService.setThinking(false);
+            this.interactionService.setSpeaking(true);
+            firstChunk = false;
+          }
+
           const chunk = decoder.decode(value, { stream: true });
           sentenceBuffer += chunk;
           const sentenceEndRegex = /[.!?]/;
@@ -90,8 +109,11 @@ export class PokemonService implements IPokemonService {
         if (sentenceBuffer.trim()) {
           this.voiceService.speak(sentenceBuffer, false);
         }
+        this.interactionService.setSpeaking(false);
       }
     } catch (error) {
+      this.interactionService.setThinking(false);
+      this.interactionService.setSpeaking(false);
       console.error('Error in AI analysis stream:', error);
     }
   }

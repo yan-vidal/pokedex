@@ -1,9 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { IAudioSettingsService } from './audio-settings.service.interface';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable()
 export class AudioSettingsService extends IAudioSettingsService {
   private readonly UI_VOLUME_KEY = 'pokedex_ui_volume';
   private readonly CRIES_VOLUME_KEY = 'pokedex_cries_volume';

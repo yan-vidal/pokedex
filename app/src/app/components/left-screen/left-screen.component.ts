@@ -1,4 +1,4 @@
-import { Component, input, signal, output, ViewChild, ElementRef, inject } from '@angular/core';
+import { Component, input, signal, output, ViewChild, ElementRef, Inject, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IPokemonDetails } from '@shared/interfaces/pokemon.interface';
 import { Pokemon3dViewerComponent } from '../pokemon-3d-viewer/pokemon-3d-viewer.component';
@@ -15,10 +15,10 @@ import { IThemeService, PokedexTheme } from '../../services/theme.service.interf
   styleUrl: './left-screen.component.scss'
 })
 export class LeftScreenComponent {
-  public readonly sfx = inject(ISfxService);
-  public readonly cryAudio = inject(ICryAudioService);
-  public readonly themeService = inject(IThemeService);
-  private readonly interactionService = inject(IPokedexInteractionService);
+  public readonly sfx: ISfxService;
+  public readonly cryAudio: ICryAudioService;
+  public readonly themeService: IThemeService;
+  public readonly interactionService: IPokedexInteractionService;
   
   @ViewChild('scrollContainer') scrollContainer!: ElementRef<HTMLDivElement>;
   @ViewChild(Pokemon3dViewerComponent) pokemon3dViewer?: Pokemon3dViewerComponent;
@@ -37,6 +37,24 @@ export class LeftScreenComponent {
   private lastClickTime = 0;
   private lastClickX = 0;
   private lastClickY = 0;
+
+  constructor(
+    @Inject(ISfxService) sfx: ISfxService,
+    @Inject(ICryAudioService) cryAudio: ICryAudioService,
+    @Inject(IThemeService) themeService: IThemeService,
+    @Inject(IPokedexInteractionService) interactionService: IPokedexInteractionService
+  ) {
+    this.sfx = sfx;
+    this.cryAudio = cryAudio;
+    this.themeService = themeService;
+    this.interactionService = interactionService;
+
+    effect(() => {
+      if (this.interactionService.isSpeaking()) {
+        console.log(`[LeftScreen Component] I see you speaking! Volume: ${this.interactionService.audioVolume().toFixed(4)}`);
+      }
+    });
+  }
   
   onAreaInteractionStart(event: MouseEvent | TouchEvent): void {
     if (event instanceof MouseEvent) {
@@ -80,14 +98,12 @@ export class LeftScreenComponent {
     setTimeout(() => this.isLargeIndicatorFlashing.set(false), 500);
   }
   
-  // Joystick State
   joystickPos = signal({ x: 0, y: 0 });
   private isDraggingJoystick = false;
   private joystickRadius = 12; 
   private lastTriggerTime = 0;
   private triggerInterval = 150; 
 
-  // D-pad State for animation
   pressedDir = signal<'up' | 'down' | 'left' | 'right' | null>(null);
 
   playCry() {

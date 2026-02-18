@@ -1,14 +1,12 @@
-import { Injectable, signal, inject, OnDestroy } from '@angular/core';
+import { Injectable, signal, OnDestroy, Inject } from '@angular/core';
 import { ICryAudioService } from './cry-audio.service.interface';
 import { IAudioSettingsService } from './audio-settings.service.interface';
 import { IAudioCoreService } from './audio-core.service.interface';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable()
 export class CryAudioService extends ICryAudioService implements OnDestroy {
-  private readonly audioSettings = inject(IAudioSettingsService);
-  private readonly audioCore = inject(IAudioCoreService);
+  private readonly audioSettings: IAudioSettingsService;
+  private readonly audioCore: IAudioCoreService;
 
   override barHeights = signal<number[]>([20, 20, 20, 20, 20, 20, 20]);
   override isPlaying = signal(false);
@@ -21,8 +19,13 @@ export class CryAudioService extends ICryAudioService implements OnDestroy {
   private animationFrame: number | null = null;
   private delayTimeout: any = null;
 
-  constructor() {
+  constructor(
+    @Inject(IAudioSettingsService) audioSettings: IAudioSettingsService,
+    @Inject(IAudioCoreService) audioCore: IAudioCoreService,
+  ) {
     super();
+    this.audioSettings = audioSettings;
+    this.audioCore = audioCore;
     this.initAudioEngine();
   }
 
