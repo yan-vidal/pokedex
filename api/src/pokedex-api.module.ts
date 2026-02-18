@@ -5,6 +5,7 @@ import { PokemonModule } from './pokemon/pokemon.module';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { CacheModule } from './common/cache/cache.module';
+import { AIModule } from './ai/ai.module';
 
 @Module({
   imports: [
@@ -22,7 +23,8 @@ import { CacheModule } from './common/cache/cache.module';
     CacheModule,
     PokemonModule,
     UsersModule,
-    AuthModule
+    AuthModule,
+    AIModule
   ],
   controllers: [],
   providers: [],

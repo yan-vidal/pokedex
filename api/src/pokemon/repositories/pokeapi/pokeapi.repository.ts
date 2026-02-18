@@ -80,12 +80,27 @@ export class PokeApiRepository implements IPokemonRepository, OnApplicationBoots
     if (cached) return cached;
 
     try {
-      const { data } = await firstValueFrom(
-        this.httpService.get<IPokemonDetails>(`${this.baseUrl}/${name.toLowerCase()}`),
-      );
+      const pokemonUrl = `${this.baseUrl}/${name.toLowerCase()}`;
+      const speciesUrl = `${this.baseUrl}-species/${name.toLowerCase()}`;
+
+      const [pokemonRes, speciesRes] = await Promise.all([
+        firstValueFrom(this.httpService.get<any>(pokemonUrl)),
+        firstValueFrom(this.httpService.get<any>(speciesUrl)).catch(() => ({ data: null }))
+      ]);
+
+      const data: IPokemonDetails = pokemonRes.data;
       
       if (data && data.id) {
         data.model3d = `${this.assetsBaseUrl}/${data.id}.glb`;
+      }
+
+      if (speciesRes.data) {
+        data.flavor_texts = speciesRes.data.flavor_text_entries
+          .filter((entry: any) => entry.language.name === 'en')
+          .map((entry: any) => entry.flavor_text.replace(/\f/g, ' '));
+        
+        const genusEntry = speciesRes.data.genera.find((g: any) => g.language.name === 'en');
+        data.genus = genusEntry ? genusEntry.genus : '';
       }
       
       // Cache details for 24 hours

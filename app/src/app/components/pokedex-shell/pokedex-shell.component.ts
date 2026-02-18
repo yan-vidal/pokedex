@@ -8,6 +8,8 @@ import { IPokemon, IPokemonDetails } from '@shared/interfaces/pokemon.interface'
 import { IAuthService } from '../../services/auth.service.interface';
 import { ISfxService } from '../../services/sfx.service.interface';
 import { IPokedexInteractionService } from '../../services/pokedex-interaction.service.interface';
+import { PokedexVoiceService } from '../../services/pokedex-voice.service';
+import { IPokedexLiveAudioService } from '../../services/pokedex-live-audio.service.interface';
 
 @Component({
   selector: 'app-pokedex-shell',
@@ -22,6 +24,8 @@ export class PokedexShellComponent implements OnInit {
   private readonly authService = inject(IAuthService);
   private readonly sfx = inject(ISfxService);
   private readonly interactionService = inject(IPokedexInteractionService);
+  private readonly voiceService = inject(PokedexVoiceService);
+  private readonly liveAudioService = inject(IPokedexLiveAudioService);
 
   isOpen = signal(false);
   zoomState = signal<'none' | 'left' | 'right'>('none');
@@ -53,6 +57,8 @@ export class PokedexShellComponent implements OnInit {
         this.isOpen.set(false);
         this.zoomState.set('none');
         untracked(() => this.viewMode.set('artwork'));
+        this.voiceService.stop();
+        this.liveAudioService.stop();
       }
     }, { allowSignalWrites: true });
   }
@@ -83,10 +89,15 @@ export class PokedexShellComponent implements OnInit {
   selectPokemon(name: string): void {
     if (!name) {
       this.selectedPokemon.set(null);
+      this.voiceService.stop();
+      this.liveAudioService.stop();
       return;
     }
     this.pokemonService.getPokemonDetails(name).subscribe({
-      next: (details) => this.selectedPokemon.set(details),
+      next: (details) => {
+        this.selectedPokemon.set(details);
+        this.pokemonService.analyzePokemon(name, 'audio');
+      },
       error: (err) => console.error('Error loading details', err)
     });
   }

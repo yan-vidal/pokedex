@@ -15,5 +15,6 @@ import { POKEMON_REPOSITORY_TOKEN } from './pokemon.constants';
       useClass: PokeApiRepository,
     },
   ],
+  exports: [PokemonService],
 })
 export class PokemonModule {}

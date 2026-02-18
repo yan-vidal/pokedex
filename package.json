@@ -5,6 +5,8 @@
     "start:api": "pnpm --filter pokedex-api start",
     "start:api:prod": "pnpm --filter pokedex-api start:prod",
     "start:app": "pnpm --filter pokedex-app start",
+    "start:ai": "pnpm --filter pokedex-ai-service start",
+    "start:ai:prod": "pnpm --filter pokedex-ai-service start:prod",
     "build": "pnpm --filter ./... build",
     "test": "pnpm --filter ./... test",
     "test:app": "pnpm --filter pokedex-app test",

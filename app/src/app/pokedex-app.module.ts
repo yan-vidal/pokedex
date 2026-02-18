@@ -22,6 +22,8 @@ import { ICryAudioService } from "./services/cry-audio.service.interface";
 import { CryAudioService } from "./services/cry-audio.service";
 import { IAudioCoreService } from "./services/audio-core.service.interface";
 import { AudioCoreService } from "./services/audio-core.service";
+import { IPokedexLiveAudioService } from "./services/pokedex-live-audio.service.interface";
+import { PokedexLiveAudioService } from "./services/pokedex-live-audio.service";
 import { authInterceptor } from "./interceptors/auth.interceptor";
 
 @NgModule({
@@ -39,7 +41,8 @@ import { authInterceptor } from "./interceptors/auth.interceptor";
     { provide: ISfxService, useClass: SfxService },
     { provide: IAudioSettingsService, useClass: AudioSettingsService },
     { provide: ICryAudioService, useClass: CryAudioService },
-    { provide: IAudioCoreService, useClass: AudioCoreService }
+    { provide: IAudioCoreService, useClass: AudioCoreService },
+    { provide: IPokedexLiveAudioService, useClass: PokedexLiveAudioService }
   ],
   declarations: [
     PokedexAppComponent,
