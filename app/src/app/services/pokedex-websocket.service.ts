@@ -47,7 +47,12 @@ export class PokedexWebSocketService extends IPokedexWebSocketService implements
     return !!this.socket?.connected;
   }
 
-  override analyze(name: string, mode: 'text' | 'live' | 'audio' = 'live'): Observable<any> {
+  override analyze(
+    name: string, 
+    mode: 'text' | 'live' | 'audio' = 'live',
+    ttsProvider: string = 'elevenlabs',
+    ttsMode: 'quality' | 'fast' = 'quality'
+  ): Observable<any> {
     if (!this.socket?.connected) {
       this.connect();
     }
@@ -78,7 +83,12 @@ export class PokedexWebSocketService extends IPokedexWebSocketService implements
     this.socket.on('analysis-done', onDone);
     this.socket.on('analysis-error', onError);
 
-    this.socket.emit('analyze', { name, responseMode: mode });
+    this.socket.emit('analyze', { 
+      name, 
+      responseMode: mode,
+      ttsProvider,
+      ttsMode
+    });
 
     return subject.asObservable();
   }

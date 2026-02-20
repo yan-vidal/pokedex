@@ -56,7 +56,12 @@ export class PokemonService implements IPokemonService {
       let sentenceBuffer = '';
       const decoder = new TextDecoder();
 
-      this.activeAnalysisSubscription = this.wsService.analyze(name, mode).subscribe({
+      this.activeAnalysisSubscription = this.wsService.analyze(
+        name, 
+        mode,
+        'openai',
+        'quality'
+      ).subscribe({
         next: (event) => {
           if (event.type === 'chunk') {
             if (!firstChunkReceived) {

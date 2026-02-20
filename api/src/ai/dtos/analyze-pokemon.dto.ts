@@ -9,4 +9,14 @@ export class AnalyzePokemonDto {
   @IsString()
   @IsIn(['text', 'live', 'audio'])
   responseMode?: 'text' | 'live' | 'audio';
+
+  @IsOptional()
+  @IsString()
+  @IsIn(['openai', 'elevenlabs', 'google', 'gemini'])
+  ttsProvider?: string;
+
+  @IsOptional()
+  @IsString()
+  @IsIn(['quality', 'fast'])
+  ttsMode?: 'quality' | 'fast';
 }
