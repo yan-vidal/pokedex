@@ -33,7 +33,7 @@ export class AIService implements IAIService {
                 descriptions: (pokemonDetails.flavor_texts || []),
                 responseMode: mode,
                 ttsProvider: 'openai',
-                ttsMode: 'fast'
+                ttsMode: 'quality'
             };
 
             const result = await this.aiRepository.getAnalysisStream(analysisRequest);

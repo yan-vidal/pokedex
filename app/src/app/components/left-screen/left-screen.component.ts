@@ -1,4 +1,4 @@
-import { Component, input, signal, output, ViewChild, ElementRef, Inject, effect } from '@angular/core';
+import { Component, input, signal, output, ViewChild, ElementRef, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IPokemonDetails } from '@shared/interfaces/pokemon.interface';
 import { Pokemon3dViewerComponent } from '../pokemon-3d-viewer/pokemon-3d-viewer.component';
@@ -48,12 +48,6 @@ export class LeftScreenComponent {
     this.cryAudio = cryAudio;
     this.themeService = themeService;
     this.interactionService = interactionService;
-
-    effect(() => {
-      if (this.interactionService.isSpeaking()) {
-        console.log(`[LeftScreen Component] I see you speaking! Volume: ${this.interactionService.audioVolume().toFixed(4)}`);
-      }
-    });
   }
   
   onAreaInteractionStart(event: MouseEvent | TouchEvent): void {

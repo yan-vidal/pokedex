@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject } from '@angular/core';
+import { IPokedexInteractionService } from './pokedex-interaction.service.interface';
 
 @Injectable({
   providedIn: 'root'
@@ -7,7 +8,9 @@ export class PokedexVoiceService {
   private synthesis = window.speechSynthesis;
   private voice: SpeechSynthesisVoice | null = null;
 
-  constructor() {
+  constructor(
+    @Inject(IPokedexInteractionService) private readonly interactionService: IPokedexInteractionService
+  ) {
     this.initVoice();
   }
 
@@ -27,6 +30,7 @@ export class PokedexVoiceService {
   speak(text: string, interrupt = false): void {
     if (interrupt && this.synthesis.speaking) {
       this.synthesis.cancel();
+      this.interactionService.setSpeaking(false);
     }
 
     if (!text.trim()) return;
@@ -38,11 +42,25 @@ export class PokedexVoiceService {
     
     utterance.rate = 1.0;
     utterance.pitch = 0.9;
+
+    utterance.onstart = () => {
+      this.interactionService.setSpeaking(true);
+    };
+
+    utterance.onend = () => {
+      this.interactionService.setSpeaking(false);
+    };
+
+    utterance.onerror = (event) => {
+      console.error('Speech synthesis error:', event);
+      this.interactionService.setSpeaking(false);
+    };
     
     this.synthesis.speak(utterance);
   }
 
   stop(): void {
     this.synthesis.cancel();
+    this.interactionService.setSpeaking(false);
   }
 }

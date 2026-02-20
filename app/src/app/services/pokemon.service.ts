@@ -8,18 +8,22 @@ import { PokedexVoiceService } from './pokedex-voice.service';
 import { IAuthService } from './auth.service.interface';
 import { IPokedexLiveAudioService } from './pokedex-live-audio.service.interface';
 import { IPokedexInteractionService } from './pokedex-interaction.service.interface';
+import { IPokedexWebSocketService } from './pokedex-websocket.service.interface';
+import { Subscription } from 'rxjs';
 
 @Injectable()
 export class PokemonService implements IPokemonService {
   private readonly apiUrl = `${environment.apiUrl}/pokemon`;
   private readonly aiApiUrl = `${environment.apiUrl}/ai/analyze`;
+  private activeAnalysisSubscription: Subscription | null = null;
 
   constructor(
     private readonly http: HttpClient,
     private readonly voiceService: PokedexVoiceService,
     @Inject(IPokedexLiveAudioService) private readonly liveAudioService: IPokedexLiveAudioService,
     @Inject(IAuthService) private readonly authService: IAuthService,
-    @Inject(IPokedexInteractionService) private readonly interactionService: IPokedexInteractionService
+    @Inject(IPokedexInteractionService) private readonly interactionService: IPokedexInteractionService,
+    @Inject(IPokedexWebSocketService) private readonly wsService: IPokedexWebSocketService
   ) {}
 
   getPokemons(limit: number = 20, offset: number = 0, search?: string): Observable<IPokemonList> {
@@ -33,88 +37,66 @@ export class PokemonService implements IPokemonService {
   }
 
   async analyzePokemon(name: string, mode: 'text' | 'live' | 'audio' = 'live'): Promise<void> {
-    const token = this.authService.getToken();
     const startTime = Date.now();
-    console.log(`[FRONT] [${startTime}] Starting AI request for ${name}...`);
+    console.log(`[FRONT] [${startTime}] Starting AI request for ${name} via WebSocket (Mode: ${mode})...`);
     
     try {
+      // Unsubscribe from any active analysis
+      if (this.activeAnalysisSubscription) {
+        this.activeAnalysisSubscription.unsubscribe();
+        this.activeAnalysisSubscription = null;
+      }
+
       this.voiceService.stop();
       this.liveAudioService.stop();
       this.interactionService.setThinking(true);
       this.interactionService.setSpeaking(false);
 
-      const response = await fetch(this.aiApiUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+      let firstChunkReceived = false;
+      let sentenceBuffer = '';
+      const decoder = new TextDecoder();
+
+      this.activeAnalysisSubscription = this.wsService.analyze(name, mode).subscribe({
+        next: (event) => {
+          if (event.type === 'chunk') {
+            if (!firstChunkReceived) {
+              console.log(`[FRONT] [${Date.now()}] First WebSocket chunks received! Latency: ${Date.now() - startTime}ms`);
+              firstChunkReceived = true;
+              this.interactionService.setThinking(false);
+            }
+
+            if (mode === 'live' || mode === 'audio') {
+              this.liveAudioService.playChunk(event.data);
+            } else {
+              const chunk = typeof event.data === 'string'
+                ? event.data
+                : decoder.decode(event.data, { stream: true });
+              
+              sentenceBuffer += chunk;
+              const sentenceEndRegex = /[.!?]/;
+              if (sentenceEndRegex.test(chunk)) {
+                this.voiceService.speak(sentenceBuffer, false);
+                sentenceBuffer = '';
+              }
+            }
+          }
         },
-        body: JSON.stringify({ 
-          name, 
-          responseMode: mode,
-          ttsProvider: 'gemini',
-          ttsMode: 'quality'
-        })
-      });
-
-      if (!response.ok) {
-        this.interactionService.setThinking(false);
-        throw new Error('Failed to fetch analysis');
-      }
-
-      const reader = response.body?.getReader();
-      if (!reader) {
-        this.interactionService.setThinking(false);
-        return;
-      }
-
-      if (mode === 'live' || mode === 'audio') {
-        let firstByteReceived = false;
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          
-          if (!firstByteReceived) {
-            console.log(`[FRONT] [${Date.now()}] First audio bytes received! Latency: ${Date.now() - startTime}ms`);
-            firstByteReceived = true;
-            this.interactionService.setThinking(false);
-            this.interactionService.setSpeaking(true);
-          }
-          
-          await this.liveAudioService.playChunk(value.buffer);
-        }
-      } else {
-        const decoder = new TextDecoder();
-        let sentenceBuffer = '';
-        let firstChunk = true;
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-
-          if (firstChunk) {
-            this.interactionService.setThinking(false);
-            this.interactionService.setSpeaking(true);
-            firstChunk = false;
-          }
-
-          const chunk = decoder.decode(value, { stream: true });
-          sentenceBuffer += chunk;
-          const sentenceEndRegex = /[.!?]/;
-          if (sentenceEndRegex.test(chunk)) {
+        complete: () => {
+          if (mode === 'text' && sentenceBuffer.trim()) {
             this.voiceService.speak(sentenceBuffer, false);
-            sentenceBuffer = '';
           }
+          console.log(`[FRONT] WebSocket analysis complete for ${name}`);
+        },
+        error: (err) => {
+          this.interactionService.setThinking(false);
+          this.interactionService.setSpeaking(false);
+          console.error('WebSocket analysis error:', err);
         }
-        if (sentenceBuffer.trim()) {
-          this.voiceService.speak(sentenceBuffer, false);
-        }
-        this.interactionService.setSpeaking(false);
-      }
+      });
     } catch (error) {
       this.interactionService.setThinking(false);
       this.interactionService.setSpeaking(false);
-      console.error('Error in AI analysis stream:', error);
+      console.error('Error initiating WebSocket analysis:', error);
     }
   }
 }

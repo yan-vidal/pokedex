@@ -5,6 +5,7 @@ import { AIService } from './services/ai.service';
 import { HttpAIRepository } from './repositories/http/http-ai.repository';
 import { AI_SERVICE_TOKEN, AI_REPOSITORY_TOKEN } from '../common/constants/repository.constants';
 import { PokemonModule } from '../pokemon/pokemon.module';
+import { AIGateway } from './gateways/ai.gateway';
 
 @Module({
     imports: [
@@ -20,7 +21,8 @@ import { PokemonModule } from '../pokemon/pokemon.module';
         {
             provide: AI_SERVICE_TOKEN,
             useClass: AIService,
-        }
+        },
+        AIGateway
     ],
     exports: [AI_SERVICE_TOKEN]
 })

@@ -27,7 +27,6 @@ export class PokedexInteractionService implements IPokedexInteractionService {
 
   setVolume(volume: number): void {
     if (volume > 0.001 || volume === 0) {
-      console.log(`[InteractionService] Setting volume to: ${volume.toFixed(4)}`);
       this._audioVolume.set(volume);
     }
   }

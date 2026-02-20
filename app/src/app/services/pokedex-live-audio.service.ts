@@ -14,7 +14,10 @@ export class PokedexLiveAudioService extends IPokedexLiveAudioService {
   private leftoverByte: Uint8Array | null = null;
   private activeSources: AudioBufferSourceNode[] = [];
   private animationFrame: number | null = null;
-  
+  // Buffer to accumulate initial micro-chunks until we have enough for smooth playback. This is crucial to avoid stuttering at the start of speech. 
+  private initialAccumulator: Uint8Array = new Uint8Array(0);
+  private readonly MIN_INITIAL_BUFFER = 4000; // ~80ms of audio
+
   constructor(
     @Inject(IAudioCoreService) audioCore: IAudioCoreService,
     @Inject(IPokedexInteractionService) interactionService: IPokedexInteractionService
@@ -69,6 +72,33 @@ export class PokedexLiveAudioService extends IPokedexLiveAudioService {
 
     if (!this.audioCtx || !this.analyser) return;
 
+    const currentChunk = new Uint8Array(pcmData);
+
+    // if not playing, accumulate initial micro-chunks
+    if (this.activeSources.length === 0) {
+      const newAccumulator = new Uint8Array(this.initialAccumulator.length + currentChunk.length);
+      newAccumulator.set(this.initialAccumulator);
+      newAccumulator.set(currentChunk, this.initialAccumulator.length);
+      this.initialAccumulator = newAccumulator;
+
+      // If we still don't have enough data for smooth speech, wait for the next chunk
+      if (this.initialAccumulator.length < this.MIN_INITIAL_BUFFER) {
+        return;
+      }
+
+      // We have enough! Process the accumulated data for the first playback to ensure smooth start
+      const pcmToPlay = this.initialAccumulator.buffer;
+      this.initialAccumulator = new Uint8Array(0);
+      await this.internalPlay(pcmToPlay);
+    } else {
+      // If the stream has already started, process directly to maintain chaining
+      await this.internalPlay(pcmData);
+    }
+  }
+
+  private async internalPlay(pcmData: ArrayBuffer): Promise<void> {
+    if (!this.audioCtx || !this.analyser) return;
+
     let dataToProcess: Uint8Array;
     if (this.leftoverByte) {
       dataToProcess = new Uint8Array(this.leftoverByte.length + pcmData.byteLength);
@@ -101,7 +131,13 @@ export class PokedexLiveAudioService extends IPokedexLiveAudioService {
     source.connect(this.analyser);
 
     const currentTime = this.audioCtx.currentTime;
-    if (this.nextStartTime < currentTime) {
+    
+    // beginning of stream, start immediately
+    if (this.activeSources.length === 0) {
+      this.nextStartTime = currentTime;
+    }
+    // linear chaining
+    else if (this.nextStartTime < currentTime) {
       this.nextStartTime = currentTime;
     }
 
@@ -129,6 +165,7 @@ export class PokedexLiveAudioService extends IPokedexLiveAudioService {
     });
     this.activeSources = [];
     this.nextStartTime = 0;
+    this.initialAccumulator = new Uint8Array(0);
     this.interactionService.setVolume(0);
     this.interactionService.setSpeaking(false);
     if (this.animationFrame) {
