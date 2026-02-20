@@ -36,6 +36,17 @@ export class PokemonService implements IPokemonService {
     return this.http.get<IPokemonDetails>(`${this.apiUrl}/${nameOrId}`);
   }
 
+  stopAnalysis(): void {
+    if (this.activeAnalysisSubscription) {
+      this.activeAnalysisSubscription.unsubscribe();
+      this.activeAnalysisSubscription = null;
+    }
+    this.voiceService.stop();
+    this.liveAudioService.stop();
+    this.interactionService.setThinking(false);
+    this.interactionService.setSpeaking(false);
+  }
+
   async analyzePokemon(name: string, mode: 'text' | 'live' | 'audio' = 'live'): Promise<void> {
     const startTime = Date.now();
     console.log(`[FRONT] [${startTime}] Starting AI request for ${name} via WebSocket (Mode: ${mode})...`);
@@ -59,7 +70,7 @@ export class PokemonService implements IPokemonService {
       this.activeAnalysisSubscription = this.wsService.analyze(
         name, 
         mode,
-        'openai',
+        'gemini',
         'quality'
       ).subscribe({
         next: (event) => {

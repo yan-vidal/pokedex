@@ -61,7 +61,7 @@ export class AIGateway implements OnGatewayConnection, OnGatewayDisconnect {
         @MessageBody() data: AnalyzePokemonDto,
         @ConnectedSocket() client: Socket
     ) {
-        const { name, responseMode = 'live' } = data;
+        const { name, responseMode = 'live', ttsProvider, ttsMode } = data;
         const startTime = Date.now();
         
         if (this.activeStreams.has(client.id)) {
@@ -76,7 +76,7 @@ export class AIGateway implements OnGatewayConnection, OnGatewayDisconnect {
         this.logger.log(`[WS] Starting analysis for: ${name} (Client: ${client.id})`);
 
         try {
-            const stream = await this.aiService.analyzePokemon(name, responseMode);
+            const stream = await this.aiService.analyzePokemon(name, responseMode, ttsProvider, ttsMode);
             
             this.activeStreams.set(client.id, stream);
 

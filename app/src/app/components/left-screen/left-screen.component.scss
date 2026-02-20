@@ -60,10 +60,10 @@
 }
 
 @keyframes lightSweep {
-  0% { transform: translateX(-60px) skewX(-20deg); opacity: 0; }
+  0% { transform: translateX(-120px) skewX(-20deg); opacity: 0; }
   20% { opacity: 0.5; }
   80% { opacity: 0.5; }
-  100% { transform: translateX(60px) skewX(-20deg); opacity: 0; }
+  100% { transform: translateX(150px) skewX(-50deg); opacity: 0; }
 }
 
 .status-indicator {
@@ -130,7 +130,7 @@
 }
 
 .animate-light-sweep {
-  animation: lightSweep 1s ease-in-out infinite;
+  animation: lightSweep 0.6s ease-in-out infinite;
 }
 
 .thinking-pulse {

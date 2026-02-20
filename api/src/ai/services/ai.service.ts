@@ -16,10 +16,15 @@ export class AIService implements IAIService {
         private readonly pokemonService: PokemonService
     ) {}
 
-    async analyzePokemon(name: string, mode: 'text' | 'live' | 'audio' = 'text'): Promise<Readable> {
+    async analyzePokemon(
+        name: string, 
+        mode: 'text' | 'live' | 'audio' = 'text',
+        ttsProvider: 'elevenlabs' | 'openai' | 'gemini' = 'openai',
+        ttsMode: 'quality' | 'fast' = 'quality'
+    ): Promise<Readable> {
         const startTime = Date.now();
         try {
-            this.logger.log(`[GATEWAY] [${startTime}] Orchestrating analysis for: ${name} (Mode: ${mode})`);
+            this.logger.log(`[GATEWAY] [${startTime}] Orchestrating analysis for: ${name} (Mode: ${mode}, Provider: ${ttsProvider}, TTSMode: ${ttsMode})`);
             
             const pokemonDetails = await this.pokemonService.get(name);
 
@@ -32,8 +37,8 @@ export class AIService implements IAIService {
                 types: pokemonDetails.types.map(t => t.type.name),
                 descriptions: (pokemonDetails.flavor_texts || []),
                 responseMode: mode,
-                ttsProvider: 'openai',
-                ttsMode: 'quality'
+                ttsProvider,
+                ttsMode
             };
 
             const result = await this.aiRepository.getAnalysisStream(analysisRequest);

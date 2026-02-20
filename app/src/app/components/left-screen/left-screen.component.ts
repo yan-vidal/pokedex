@@ -2,6 +2,7 @@ import { Component, input, signal, output, ViewChild, ElementRef, Inject } from 
 import { CommonModule } from '@angular/common';
 import { IPokemonDetails } from '@shared/interfaces/pokemon.interface';
 import { Pokemon3dViewerComponent } from '../pokemon-3d-viewer/pokemon-3d-viewer.component';
+import { IPokemonService } from '../../services/pokemon.service.interface';
 import { IPokedexInteractionService } from '../../services/pokedex-interaction.service.interface';
 import { ISfxService } from '../../services/sfx.service.interface';
 import { ICryAudioService } from '../../services/cry-audio.service.interface';
@@ -19,6 +20,7 @@ export class LeftScreenComponent {
   public readonly cryAudio: ICryAudioService;
   public readonly themeService: IThemeService;
   public readonly interactionService: IPokedexInteractionService;
+  private readonly pokemonService: IPokemonService;
   
   @ViewChild('scrollContainer') scrollContainer!: ElementRef<HTMLDivElement>;
   @ViewChild(Pokemon3dViewerComponent) pokemon3dViewer?: Pokemon3dViewerComponent;
@@ -42,12 +44,14 @@ export class LeftScreenComponent {
     @Inject(ISfxService) sfx: ISfxService,
     @Inject(ICryAudioService) cryAudio: ICryAudioService,
     @Inject(IThemeService) themeService: IThemeService,
-    @Inject(IPokedexInteractionService) interactionService: IPokedexInteractionService
+    @Inject(IPokedexInteractionService) interactionService: IPokedexInteractionService,
+    @Inject(IPokemonService) pokemonService: IPokemonService
   ) {
     this.sfx = sfx;
     this.cryAudio = cryAudio;
     this.themeService = themeService;
     this.interactionService = interactionService;
+    this.pokemonService = pokemonService;
   }
   
   onAreaInteractionStart(event: MouseEvent | TouchEvent): void {
@@ -88,6 +92,7 @@ export class LeftScreenComponent {
 
   triggerLightSweep() {
     this.sfx.play('pop');
+    this.pokemonService.stopAnalysis();
     this.isLargeIndicatorFlashing.set(true);
     setTimeout(() => this.isLargeIndicatorFlashing.set(false), 500);
   }

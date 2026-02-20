@@ -12,7 +12,12 @@ export class AIController {
 
     @Post('analyze')
     async analyze(@Body() dto: AnalyzePokemonDto): Promise<StreamableFile> {
-        const stream = await this.aiService.analyzePokemon(dto.name, dto.responseMode);
+        const stream = await this.aiService.analyzePokemon(
+            dto.name, 
+            dto.responseMode,
+            dto.ttsProvider,
+            dto.ttsMode
+        );
         return new StreamableFile(stream);
     }
 }

@@ -12,8 +12,8 @@ export class AnalyzePokemonDto {
 
   @IsOptional()
   @IsString()
-  @IsIn(['openai', 'elevenlabs', 'google', 'gemini'])
-  ttsProvider?: string;
+  @IsIn(['openai', 'elevenlabs', 'gemini'])
+  ttsProvider?: 'elevenlabs' | 'openai' | 'gemini';
 
   @IsOptional()
   @IsString()
