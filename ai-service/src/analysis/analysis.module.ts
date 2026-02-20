@@ -7,9 +7,23 @@ import { OpenAIProvider } from './providers/openai.provider';
 import { ElevenLabsProvider } from './providers/elevenlabs.provider';
 import { ANALYSIS_SERVICE_TOKEN, GROQ_PROVIDER_TOKEN, GEMINI_PROVIDER_TOKEN, OPENAI_PROVIDER_TOKEN, ELEVEN_LABS_PROVIDER_TOKEN } from '../common/constants/analysis.constants';
 import { HttpModule } from '@nestjs/axios';
+import * as Agent from 'agentkeepalive';
+
+const HttpsAgent = Agent.HttpsAgent;
 
 @Module({
-  imports: [HttpModule],
+  imports: [
+    HttpModule.register({
+      timeout: 15000,
+      maxRedirects: 5,
+      httpsAgent: new HttpsAgent({
+        maxSockets: 100,
+        maxFreeSockets: 10,
+        timeout: 60000,
+        freeSocketTimeout: 30000,
+      }),
+    }),
+  ],
   controllers: [AnalysisController],
   providers: [
     {

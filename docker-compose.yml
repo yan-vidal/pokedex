@@ -22,6 +22,9 @@ services:
       - DATABASE_URL=${DATABASE_URL}
       - JWT_SECRET=${JWT_SECRET}
       - PORT=${API_PORT}
+      - AI_SERVICE_SOCKET_PATH=${AI_SERVICE_SOCKET_PATH}
+    volumes:
+      - pokedex_sockets:/tmp/pokedex
     depends_on:
       - mongodb
 
@@ -49,5 +52,11 @@ services:
     environment:
       - PORT=3001
       - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      - AI_SERVICE_SOCKET_PATH=${AI_SERVICE_SOCKET_PATH}
+    volumes:
+      - pokedex_sockets:/tmp/pokedex
     depends_on:
       - mongodb
+
+volumes:
+  pokedex_sockets:
