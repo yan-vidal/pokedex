@@ -83,4 +83,6 @@ export interface IPokemonDetails {
     name: string;
     url: string;
   };
+  flavor_texts?: string[];
+  genus?: string;
 }

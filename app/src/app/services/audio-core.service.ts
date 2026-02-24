@@ -1,9 +1,7 @@
 import { Injectable } from '@angular/core';
 import { IAudioCoreService } from './audio-core.service.interface';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable()
 export class AudioCoreService implements IAudioCoreService {
   private audioCtx: AudioContext | null = null;
 

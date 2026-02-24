@@ -41,17 +41,53 @@
 
     <!-- Light Upper Indicator -->
     <div class="relative z-[60] flex gap-4 mb-6 items-start -translate-y-2">
-      <button (click)="triggerLightSweep()"
-              class="w-12 h-12 bg-blue-400 rounded-full border-4 border-white shadow-[0_0_15px_rgba(96,165,250,0.8)] flex items-center justify-center relative overflow-hidden active:scale-95 transition-transform pointer-events-auto group">
-         <div class="absolute inset-0 bg-gradient-to-tr from-blue-600 to-transparent opacity-50"></div>
-         <div class="w-4 h-4 bg-white/60 rounded-full -mt-4 -ml-4 z-10"></div>
-         
-         <!-- Light Sweep Effect -->
-         @if (isLargeIndicatorFlashing()) {
-           <div class="absolute inset-0 z-20 bg-white/40 animate-light-sweep"></div>
-         }
-      </button>
-      <div class="flex gap-2 mt-2">
+                                    <button (click)="triggerLightSweep()"
+                                            [class.speaking-glow]="interactionService.isSpeaking()"
+                                            class="w-12 h-12 bg-blue-400 rounded-full border-4 border-white shadow-[0_0_15px_rgba(96,165,250,0.8)] flex items-center justify-center relative overflow-hidden active:scale-95 transition-transform pointer-events-auto group">
+                                       <div class="absolute inset-0 bg-gradient-to-tr from-blue-600 to-transparent opacity-50"></div>
+                                       
+                                                <!-- Morphing Status Indicator (Reflection -> Thinking -> Speaking) -->
+                                                <div class="status-indicator"
+                                                     [class.status-indicator-idle]="!interactionService.isThinking() && !interactionService.isSpeaking()"
+                                                     [class.status-indicator-thinking]="interactionService.isThinking()"
+                                                     [class.status-indicator-speaking]="interactionService.isSpeaking()">
+                                                </div>
+                                       
+                                                <!-- Continuous Horizontal Fluid Wave -->
+                                                @if (interactionService.isSpeaking()) {
+                                                  <svg viewBox="0 0 48 48" preserveAspectRatio="none" class="absolute inset-0 z-20 pointer-events-none overflow-hidden rounded-full scale-x-110 animate-fade-in" style="animation-delay: 0.3s;">                                           <defs>
+                                             <clipPath id="energyClip">
+                                               <path [attr.d]="'M 0 ' + (24 - 7) + ' Q 24 ' + (24 - 7 - (interactionService.audioVolume() * 80)) + ' 48 ' + (24 - 7) + 
+                                                               ' L 48 ' + (24 + 7) + ' Q 24 ' + (24 + 7 + (interactionService.audioVolume() * 80)) + ' 0 ' + (24 + 7) + ' Z'"></path>
+                                             </clipPath>
+                                             <clipPath id="glowClip">
+                                               <path [attr.d]="'M 0 ' + (24 - 10) + ' Q 24 ' + (24 - 10 - (interactionService.audioVolume() * 100)) + ' 48 ' + (24 - 10) + 
+                                                               ' L 48 ' + (24 + 10) + ' Q 24 ' + (24 + 10 + (interactionService.audioVolume() * 100)) + ' 0 ' + (24 + 10) + ' Z'"></path>
+                                             </clipPath>
+                                             <!-- Organic Distortion Filter -->
+                                             <filter id="organicTurbulence">
+                                               <feTurbulence type="fractalNoise" baseFrequency="0.1 0.2" numOctaves="3" seed="1">
+                                                  <animate attributeName="baseFrequency" values="0.1 0.2; 0.12 0.25; 0.1 0.2" dur="5s" repeatCount="indefinite" />
+                                               </feTurbulence>
+                                               <feDisplacementMap in="SourceGraphic" scale="5" />
+                                             </filter>
+                                           </defs>
+                                           
+                                           <!-- Unified Organic Energy Flow with Dual Fluid Interaction -->
+                                           <foreignObject x="0" y="0" width="48" height="48" clip-path="url(#energyClip)" filter="url(#organicTurbulence)">
+                                              <div xmlns="http://www.w3.org/1999/xhtml" class="w-full h-full relative">
+                                                 <div class="absolute inset-0 animate-energy-1 opacity-90"></div>
+                                                 <div class="absolute inset-0 animate-energy-2 opacity-60 blur-[1px]"></div>
+                                              </div>
+                                           </foreignObject>
+                                         </svg>
+                                       }
+                              
+                                       <!-- Light Sweep Effect (Manual Flash) -->
+                                       @if (isLargeIndicatorFlashing()) {
+                                         <div class="absolute inset-0 z-30 bg-white/40 animate-light-sweep"></div>
+                                       }
+                                    </button>      <div class="flex gap-2 mt-2">
         <!-- Interactive Theme Buttons -->
         <button (mousedown)="changeTheme('red'); $event.stopPropagation()" class="w-3 h-3 bg-[#dc2626] rounded-full border border-black shadow-inner active:scale-90 transition-transform"></button>
         <button (mousedown)="changeTheme('yellow'); $event.stopPropagation()" class="w-3 h-3 bg-[#FFD150] rounded-full border border-black shadow-inner active:scale-90 transition-transform"></button>
@@ -311,6 +347,15 @@
                    [style.color]="'var(--screen-text)'">SYSTEM READY<br>AWAITING DATA...</div>
             }
          }
+
+         <!-- Error Overlay -->
+         @if (interactionService.errorMessage(); as msg) {
+           <div class="absolute inset-0 z-[100] flex items-center justify-center p-4 animate-fade-in pointer-events-none">
+             <div class="bg-red-600/40 text-white text-[10px] font-bold p-3 rounded border border-white/10 backdrop-blur-[2px] shadow-2xl text-center w-full pointer-events-auto">
+               <span class="leading-tight uppercase tracking-tighter">{{ msg }}</span>
+             </div>
+           </div>
+         }
       </div>
 
       <div class="flex justify-between items-center px-4 pb-2">
@@ -342,11 +387,14 @@
         </button>
 
                 <div class="flex flex-col gap-1">
-
-                  <div class="w-8 h-1 bg-slate-800 rounded-full transition-transform" [class.vibrate-bar]="cryAudio.isVibrating()"></div>
-
-                  <div class="w-8 h-1 bg-slate-800 rounded-full transition-transform" [class.vibrate-bar]="cryAudio.isVibrating()"></div>
-
+                  <div class="w-8 h-1 bg-slate-800 rounded-full" 
+                       [class.transition-transform]="!interactionService.isSpeaking()"
+                       [class.vibrate-bar]="cryAudio.isVibrating()"
+                       [style.transform]="interactionService.isSpeaking() ? 'translateY(' + (interactionService.audioVolume() * 1.5) + 'px)' : null"></div>
+                  <div class="w-8 h-1 bg-slate-800 rounded-full" 
+                       [class.transition-transform]="!interactionService.isSpeaking()"
+                       [class.vibrate-bar]="cryAudio.isVibrating()"
+                       [style.transform]="interactionService.isSpeaking() ? 'translateY(' + (interactionService.audioVolume() * 1.5) + 'px)' : null"></div>
                 </div>
       </div>
     </div>

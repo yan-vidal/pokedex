@@ -2,3 +2,4 @@ packages:
   - 'api'
   - 'app'
   - 'shared'
+  - 'ai-service'

@@ -19,7 +19,7 @@
     </svg>
 
     <!-- Interactive Content Layer -->
-    <div class="relative z-10 flex flex-col p-6 pt-24 h-full">
+    <div class="relative z-10 flex flex-col p-3 pt-24 h-full">
         
         <!-- Top Spacer to push everything down -->
         <div class="flex-1"></div>
@@ -85,6 +85,15 @@
                     <span class="text-[8px] opacity-40 mt-1 uppercase">Awaiting subject selection</span>
                 </div>
               }
+            }
+
+            <!-- Error Overlay inside the visor -->
+            @if (interactionService.errorMessage(); as msg) {
+              <div class="absolute inset-0 z-[100] flex items-center justify-center p-2 animate-fade-in pointer-events-none">
+                <div class="bg-red-600/40 text-white text-[9px] font-bold p-2 rounded border border-white/10 backdrop-blur-[2px] shadow-2xl text-center w-full pointer-events-auto">
+                  <span class="leading-tight uppercase tracking-tighter">{{ msg }}</span>
+                </div>
+              </div>
             }
           </div>
         </div>

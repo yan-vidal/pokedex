@@ -10,6 +10,47 @@ services:
     environment:
       - MONGO_INITDB_DATABASE=${MONGO_INITDB_DATABASE}
 
+  infisical_db:
+    image: postgres:15-alpine
+    container_name: infisical_db
+    restart: always
+    environment:
+      - POSTGRES_DB=${INFISICAL_POSTGRES_DB:-infisical}
+      - POSTGRES_USER=${INFISICAL_POSTGRES_USER:-infisical}
+      - POSTGRES_PASSWORD=${INFISICAL_POSTGRES_PASSWORD}
+    volumes:
+      - ./data/infisical/postgres:/var/lib/postgresql/data
+
+  infisical_redis:
+    image: redis:7-alpine
+    container_name: infisical_redis
+    restart: always
+    command: redis-server --requirepass ${INFISICAL_REDIS_PASSWORD}
+    volumes:
+      - ./data/infisical/redis:/data
+
+  infisical:
+    image: infisical/infisical:latest
+    container_name: infisical_app
+    restart: always
+    ports:
+      - "9091:8080"
+    environment:
+      - DB_HOST=infisical_db
+      - DB_PORT=5432
+      - DB_USER=${INFISICAL_POSTGRES_USER:-infisical}
+      - DB_PASSWORD=${INFISICAL_POSTGRES_PASSWORD}
+      - DB_NAME=${INFISICAL_POSTGRES_DB:-infisical}
+      # Redis
+      - REDIS_URL=redis://:${INFISICAL_REDIS_PASSWORD}@infisical_redis:6379
+      # Security
+      - ENCRYPTION_KEY=${INFISICAL_SECRET_KEY}
+      - SITE_URL=${INFISICAL_SITE_URL:-http://localhost:9091}
+      - AUTH_SECRET=${INFISICAL_JWT_SECRET}
+    depends_on:
+      - infisical_db
+      - infisical_redis
+
   api:
     build:
       context: .
@@ -18,12 +59,30 @@ services:
     restart: always
     ports:
       - "${API_PORT}:${API_PORT}"
+      - "9229:9229" # Node Debugger Port
     environment:
       - DATABASE_URL=${DATABASE_URL}
       - JWT_SECRET=${JWT_SECRET}
       - PORT=${API_PORT}
+      - AI_SERVICE_SOCKET_PATH=${AI_SERVICE_SOCKET_PATH}
+      # Infisical credentials
+      - INFISICAL_API_URL=http://infisical:8080/api
+      - INFISICAL_MACHINE_IDENTITY_ID=${INFISICAL_MACHINE_IDENTITY_ID}
+      - INFISICAL_MACHINE_IDENTITY_SECRET=${INFISICAL_MACHINE_IDENTITY_SECRET}
+      - INFISICAL_PROJECT_ID=${INFISICAL_PROJECT_ID}
+    volumes:
+      - .:/app # Bind entire root for monorepo support
+      - /app/api/node_modules # Protect container modules from host conflicts
+      - pokedex_sockets:/tmp/pokedex # Shared volume for AI service communication using Unix sockets
+    working_dir: /app/api
+    command: >
+      bash -c "
+      export INFISICAL_TOKEN=\$$(infisical login --method=universal-auth --client-id=\$${INFISICAL_MACHINE_IDENTITY_ID} --client-secret=\$${INFISICAL_MACHINE_IDENTITY_SECRET} --plain --silent) && 
+      infisical run --env=dev --projectId=\$${INFISICAL_PROJECT_ID} -- pnpm run start
+      "
     depends_on:
       - mongodb
+      - infisical
 
   app:
     build:
@@ -37,3 +96,28 @@ services:
     restart: "no" 
     volumes:
       - ./dist-front:/output
+
+  ai-service:
+    build:
+      context: .
+      dockerfile: ai-service/Dockerfile
+    container_name: pokedex_ai_service
+    restart: always
+    ports:
+      - "3001:3001"
+      - "9230:9230" # AI Service Debug Port
+    environment:
+      - PORT=3001
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      - AI_SERVICE_SOCKET_PATH=${AI_SERVICE_SOCKET_PATH}
+    volumes:
+      - .:/app # Hot reload: mount source
+      - /app/ai-service/node_modules # Protect node_modules
+      - pokedex_sockets:/tmp/pokedex # Shared socket volume
+    working_dir: /app/ai-service
+    command: pnpm run start --debug 0.0.0.0:9230
+    depends_on:
+      - mongodb
+
+volumes:
+  pokedex_sockets:

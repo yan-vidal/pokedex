@@ -18,7 +18,7 @@ import { IPokedexInteractionService } from '../../services/pokedex-interaction.s
 export class RightScreenComponent {
   public readonly sfx = inject(ISfxService);
   public readonly themeService = inject(IThemeService);
-  private readonly interactionService = inject(IPokedexInteractionService);
+  public readonly interactionService = inject(IPokedexInteractionService);
   @ViewChild('scrollContainer') scrollContainer!: ElementRef<HTMLDivElement>;
 
   protected readonly Math = Math;

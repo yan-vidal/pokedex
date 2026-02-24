@@ -4,11 +4,13 @@ import { UserSchema } from './schemas/user.schema';
 import { UserService } from './services/user.service';
 import { UserController } from './controllers/user.controller';
 import { UserMongooseRepository } from './repositories/mongoose/user.mongoose.repository';
+import { SettingsModule } from './settings/settings.module';
 import { USER_REPOSITORY_TOKEN, USER_SERVICE_TOKEN } from '../common/constants/repository.constants';
 
 @Module({
     imports: [
-        MongooseModule.forFeature([{ name: 'User', schema: UserSchema }])
+        MongooseModule.forFeature([{ name: 'User', schema: UserSchema }]),
+        SettingsModule
     ],
     controllers: [UserController],
     providers: [

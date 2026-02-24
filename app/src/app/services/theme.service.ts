@@ -1,5 +1,8 @@
-import { Injectable, signal, effect } from '@angular/core';
+import { Injectable, signal, effect, inject, untracked } from '@angular/core';
+import { Subject, debounceTime } from 'rxjs';
 import { IThemeService, PokedexTheme, ScreenMode } from './theme.service.interface';
+import { IUserSettingsService } from './user-settings.service.interface';
+import { IImageSettings, PartialUserSettings } from '@shared';
 
 interface ThemeColors {
   primary: string;
@@ -11,14 +14,18 @@ interface ThemeColors {
 @Injectable({
   providedIn: 'root'
 })
-export class ThemeService implements IThemeService {
+export class ThemeService extends IThemeService {
+  private readonly settingsService = inject(IUserSettingsService);
   private readonly THEME_KEY = 'pokedex_theme';
   private readonly MODE_KEY = 'pokedex_screen_mode';
   private readonly CRT_KEY = 'pokedex_crt_enabled';
+
+  // Subject for debounced API sync (500ms)
+  private syncSubject = new Subject<PartialUserSettings>();
   
-  currentTheme = signal<PokedexTheme>(this.loadTheme());
-  screenMode = signal<ScreenMode>(this.loadMode());
-  crtEnabled = signal<boolean>(this.loadCrt());
+  override currentTheme = signal<PokedexTheme>(this.loadTheme());
+  override screenMode = signal<ScreenMode>(this.loadMode());
+  override crtEnabled = signal<boolean>(this.loadCrt());
 
   private readonly themes: Record<PokedexTheme, ThemeColors> = {
     // ... mantendo definições existentes
@@ -27,7 +34,7 @@ export class ThemeService implements IThemeService {
     green: { primary: '#41A67E', dark: '#2d7a5a', light: '#7ed4b5', accent: '#FFD150' }
   };
 
-  private readonly modes = {
+  private readonly modes: Record<ScreenMode, { bg: string; text: string; border: string; buttonBg: string; scanline: string }> = {
     dark: {
       bg: '#0f172a', // Lighter bluish-grey (slate-900)
       text: '#10b981', // emerald-500
@@ -45,6 +52,7 @@ export class ThemeService implements IThemeService {
   };
 
   constructor() {
+    super();
     effect(() => {
       const colors = this.themes[this.currentTheme()];
       const mode = this.modes[this.screenMode()];
@@ -64,19 +72,59 @@ export class ThemeService implements IThemeService {
       localStorage.setItem(this.THEME_KEY, this.currentTheme());
       localStorage.setItem(this.MODE_KEY, this.screenMode());
       localStorage.setItem(this.CRT_KEY, this.crtEnabled().toString());
+
+      // Sync to API with debounce AND check for changes
+      const token = localStorage.getItem('pokedex_token');
+      const settings = this.settingsService.allSettings();
+      if (token && settings) {
+        const theme = this.currentTheme();
+        const mode = this.screenMode();
+        const crt = this.crtEnabled();
+        
+        const hasChanged = theme !== settings.image.pokedexTheme || 
+                           mode !== settings.image.screenMode || 
+                           crt !== settings.image.crtEnabled;
+
+        if (hasChanged) {
+          this.syncSubject.next({ 
+            image: { pokedexTheme: theme, screenMode: mode, crtEnabled: crt } 
+          });
+        }
+      }
+    });
+
+    // Handle debounced API synchronization
+    this.syncSubject.pipe(
+      debounceTime(500)
+    ).subscribe(settings => {
+      this.settingsService.updateSettings(settings).subscribe({
+        error: (err) => console.warn('Failed to auto-save theme settings to API:', err)
+      });
     });
   }
 
-  setTheme(theme: PokedexTheme) {
+  override setTheme(theme: PokedexTheme) {
     this.currentTheme.set(theme);
   }
 
-  toggleScreenMode() {
+  override toggleScreenMode() {
     this.screenMode.update(m => m === 'dark' ? 'retro' : 'dark');
   }
 
-  toggleCrt() {
+  override toggleCrt() {
     this.crtEnabled.update(v => !v);
+  }
+
+  /**
+   * Applies settings from server and syncs local storage
+   * Uses untracked to prevent circular sync loops.
+   */
+  override applySettings(settings: IImageSettings) {
+    untracked(() => {
+      this.currentTheme.set(settings.pokedexTheme);
+      this.screenMode.set(settings.screenMode);
+      this.crtEnabled.set(settings.crtEnabled);
+    });
   }
 
   private loadTheme(): PokedexTheme {
