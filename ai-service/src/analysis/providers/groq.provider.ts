@@ -17,23 +17,22 @@ export class GroqProvider implements ILLMProvider {
   ) {
     this.apiKey = this.configService.get<string>('GROQ_API_KEY') || '';
     if (!this.apiKey) {
-      this.logger.warn('GROQ_API_KEY is not defined. GroqProvider will not work.');
+      this.logger.warn('GROQ_API_KEY is not defined. GroqProvider will not work correctly.');
     }
   }
 
-  async stream(template: string, variables: Record<string, any>, mode: 'text' | 'live' | 'audio'): Promise<AsyncIterable<string> | Readable> {
-    let fullPrompt = template;
-    for (const [key, value] of Object.entries(variables)) {
-      fullPrompt = fullPrompt.split('{' + key + '}').join(String(value));
-    }
-
-    return this.getGroqStream(fullPrompt);
+  /**
+   * Streams text completion from Groq
+   */
+  async streamText(prompt: string, apiKey?: string): Promise<AsyncIterable<string> | Readable> {
+    const effectiveKey = apiKey || this.apiKey;
+    return this.getGroqStream(prompt, effectiveKey);
   }
 
-  async getGroqStream(prompt: string): Promise<Readable> {
+  private async getGroqStream(prompt: string, apiKey: string): Promise<Readable> {
     const passThrough = new PassThrough();
     const startTime = Date.now();
-    this.logger.log(`[GROQ] [${startTime}] Requesting Llama-3.1-8b-instant via Axios...`);
+    this.logger.log(`[GROQ] [${startTime}] Requesting Llama-3.1-8b-instant...`);
 
     try {
       const response = await firstValueFrom(
@@ -48,7 +47,7 @@ export class GroqProvider implements ILLMProvider {
           },
           {
             headers: {
-              'Authorization': `Bearer ${this.apiKey}`,
+              'Authorization': `Bearer ${apiKey}`,
               'Content-Type': 'application/json',
             },
             responseType: 'stream',
@@ -80,7 +79,8 @@ export class GroqProvider implements ILLMProvider {
                 passThrough.write(content);
               }
             } catch (e) {
-              this.logger.error('Failed to parse Groq stream chunk:', e);}
+              this.logger.error('Failed to parse Groq stream chunk:', e);
+            }
           }
         }
       });

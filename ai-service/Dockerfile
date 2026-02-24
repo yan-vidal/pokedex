@@ -1,4 +1,4 @@
-# Stage 1: Build
+# Stage 1: Build & Dependencies
 FROM node:20-alpine AS builder
 
 RUN npm install -g pnpm
@@ -15,16 +15,21 @@ COPY shared ./shared/
 
 RUN pnpm --filter pokedex-ai-service build
 
-RUN pnpm --filter pokedex-ai-service --prod deploy --legacy /app/pruned
-
-# --- Stage 2: Production ---
+# --- Stage 2: Development & Production ---
 FROM node:20-alpine
+
+RUN npm install -g pnpm
 
 WORKDIR /app
 
-COPY --from=builder /app/pruned/node_modules ./node_modules
-COPY --from=builder /app/ai-service/dist ./dist
+# Copy dependencies from builder
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/ai-service/node_modules ./ai-service/node_modules
 
-EXPOSE 3001
+# Copy source code
+COPY . .
 
-CMD ["node", "dist/main"]
+EXPOSE 3001 9230
+
+# Default command for production (can be overridden by docker-compose)
+CMD ["node", "ai-service/dist/main"]

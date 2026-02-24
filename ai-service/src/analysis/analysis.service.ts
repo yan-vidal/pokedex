@@ -3,6 +3,7 @@ import { IPokemonAnalysisRequest } from '@shared';
 import { IAnalysisService } from './interfaces/analysis.service.interface';
 import { ILLMProvider } from './providers/llm-provider.interface';
 import { ITTSProvider } from './providers/tts-provider.interface';
+import { ILiveProvider } from './providers/live-provider.interface';
 import { GROQ_PROVIDER_TOKEN, GEMINI_PROVIDER_TOKEN, OPENAI_PROVIDER_TOKEN, ELEVEN_LABS_PROVIDER_TOKEN } from '../common/constants/analysis.constants';
 import { Readable, PassThrough } from 'stream';
 
@@ -12,7 +13,7 @@ export class AnalysisService implements IAnalysisService {
     @Inject(GROQ_PROVIDER_TOKEN)
     private readonly groqProvider: ILLMProvider,
     @Inject(GEMINI_PROVIDER_TOKEN)
-    private readonly geminiProvider: ILLMProvider & ITTSProvider,
+    private readonly geminiProvider: ITTSProvider & ILiveProvider,
     @Inject(OPENAI_PROVIDER_TOKEN)
     private readonly openaiProvider: ITTSProvider,
     @Inject(ELEVEN_LABS_PROVIDER_TOKEN)
@@ -61,42 +62,59 @@ export class AnalysisService implements IAnalysisService {
       console.log('-------------------------');
 
       if (data.responseMode === 'live') {
-        return this.geminiProvider.stream(prompt, {}, 'live');
+        if (!data.userApiKey) throw new Error('User API Key is required for live mode');
+        return this.geminiProvider.streamLive(prompt, data.userApiKey);
       }
 
       if (data.responseMode === 'audio') {
         const providerName = data.ttsProvider || 'elevenlabs';
         const ttsMode = data.ttsMode || 'quality';
         
+        if (!data.userApiKey) throw new Error('User API Key is required for audio mode');
+
         let provider: ITTSProvider;
         if (providerName === 'openai') provider = this.openaiProvider;
         else if (providerName === 'gemini') provider = this.geminiProvider;
         else provider = this.elevenLabsProvider;
 
         if (ttsMode === 'fast') {
-          return this.orchestrateParallelTextAndAudio(prompt, provider);
+          return this.orchestrateParallelTextAndAudio(prompt, provider, data.userApiKey);
         } else {
-          return this.orchestrateSingleBlockTextAndAudio(prompt, provider);
+          return this.orchestrateSingleBlockTextAndAudio(prompt, provider, data.userApiKey);
         }
       }
 
-      return this.groqProvider.stream(prompt, {}, 'text');
+      return this.groqProvider.streamText(prompt);
     } catch (error) {
       console.error('Error in AnalysisService Orchestration:', error);
-      throw new InternalServerErrorException('Failed to generate Pokemon analysis');
+      throw new InternalServerErrorException(this.normalizeError(error));
     }
+  }
+
+  private normalizeError(error: unknown): string {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    
+    if (errorMessage.includes('API key not valid') || errorMessage.includes('400') || errorMessage.includes('API_KEY_INVALID')) {
+      return 'Your API key for the selected provider appears to be invalid. Please check your secret settings.';
+    }
+    
+    if (errorMessage.includes('quota') || errorMessage.includes('429')) {
+      return 'API quota exceeded for the selected provider. Please try again later.';
+    }
+
+    return errorMessage;
   }
 
   /**
    * Strategy: Single Block
    */
-  private async orchestrateSingleBlockTextAndAudio(prompt: string, ttsProvider: ITTSProvider): Promise<Readable> {
+  private async orchestrateSingleBlockTextAndAudio(prompt: string, ttsProvider: ITTSProvider, apiKey: string): Promise<Readable> {
     const passThrough = new PassThrough();
     const startTime = Date.now();
     console.log(`[ORCHESTRATOR] [${startTime}] Single Block Pipeline Started`);
     
     try {
-      const textStream = await this.groqProvider.stream(prompt, {}, 'text');
+      const textStream = await this.groqProvider.streamText(prompt);
       
       (async () => {
         let fullText = '';
@@ -105,19 +123,19 @@ export class AnalysisService implements IAnalysisService {
         }
 
         console.log(`[ORCHESTRATOR] [${Date.now()}] Text generation complete (${fullText.length} chars). Sending to TTS...`);
-        await ttsProvider.generateAudioStream(fullText.trim(), passThrough);
+        await ttsProvider.streamAudio(fullText.trim(), passThrough, apiKey);
         
         passThrough.end();
         console.log(`[ORCHESTRATOR] [${Date.now()}] Single Block finished. Total time: ${Date.now() - startTime}ms`);
       })().catch(err => {
         console.error('Orchestrator error:', err);
-        passThrough.destroy(err);
+        passThrough.destroy(new Error(this.normalizeError(err)));
       });
 
       return passThrough;
     } catch (error) {
       console.error('Failed to initiate single block orchestration:', error);
-      throw error;
+      throw new InternalServerErrorException(this.normalizeError(error));
     }
   }
 
@@ -125,13 +143,13 @@ export class AnalysisService implements IAnalysisService {
    * Orchestrates text and TTS in parallel for lowest possible total latency.
    * Sentences are synthesized as they are generated, but streamed in correct order.
    */
-  private async orchestrateParallelTextAndAudio(prompt: string, ttsProvider: ITTSProvider): Promise<Readable> {
+  private async orchestrateParallelTextAndAudio(prompt: string, ttsProvider: ITTSProvider, apiKey: string): Promise<Readable> {
     const passThrough = new PassThrough();
     const startTime = Date.now();
     console.log(`[ORCHESTRATOR] [${startTime}] Parallel Pipeline Started`);
     
     try {
-      const textStream = await this.groqProvider.stream(prompt, {}, 'text');
+      const textStream = await this.groqProvider.streamText(prompt);
       
       (async () => {
         let buffer = '';
@@ -144,9 +162,9 @@ export class AnalysisService implements IAnalysisService {
         const getAudioBuffer = async (text: string): Promise<Buffer> => {
           const tempStream = new PassThrough();
           const chunks: Buffer[] = [];
-          tempStream.on('data', (chunk) => chunks.push(chunk));
+          tempStream.on('data', (chunk: Buffer) => chunks.push(chunk));
           
-          await ttsProvider.generateAudioStream(text, tempStream);
+          await ttsProvider.streamAudio(text, tempStream, apiKey);
           
           return Buffer.concat(chunks);
         };
@@ -210,13 +228,13 @@ export class AnalysisService implements IAnalysisService {
         console.log(`[ORCHESTRATOR] [${Date.now()}] Parallel Pipeline finished. Total time: ${Date.now() - startTime}ms`);
       })().catch(err => {
         console.error('Orchestrator parallel error:', err);
-        passThrough.destroy(err);
+        passThrough.destroy(new Error(this.normalizeError(err)));
       });
 
       return passThrough;
     } catch (error) {
       console.error('Failed to initiate parallel orchestration:', error);
-      throw error;
+      throw new InternalServerErrorException(this.normalizeError(error));
     }
   }
 }

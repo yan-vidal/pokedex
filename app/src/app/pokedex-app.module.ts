@@ -17,6 +17,8 @@ import { CryAudioService } from "./services/cry-audio.service";
 import { AudioCoreService } from "./services/audio-core.service";
 import { PokedexLiveAudioService } from "./services/pokedex-live-audio.service";
 import { PokedexWebSocketService } from "./services/pokedex-websocket.service";
+import { UserSecretService } from "./services/user-secret.service";
+import { UserSettingsService } from "./services/user-settings.service";
 
 import { IPokemonService } from "./services/pokemon.service.interface";
 import { IThemeService } from "./services/theme.service.interface";
@@ -28,6 +30,8 @@ import { ICryAudioService } from "./services/cry-audio.service.interface";
 import { IAudioCoreService } from "./services/audio-core.service.interface";
 import { IPokedexLiveAudioService } from "./services/pokedex-live-audio.service.interface";
 import { IPokedexWebSocketService } from "./services/pokedex-websocket.service.interface";
+import { IUserSecretService } from "./services/user-secret.service.interface";
+import { IUserSettingsService } from "./services/user-settings.service.interface";
 
 import { authInterceptor } from "./interceptors/auth.interceptor";
 
@@ -48,7 +52,9 @@ import { authInterceptor } from "./interceptors/auth.interceptor";
     { provide: ICryAudioService, useClass: CryAudioService },
     { provide: IAudioCoreService, useClass: AudioCoreService },
     { provide: IPokedexLiveAudioService, useClass: PokedexLiveAudioService },
-    { provide: IPokedexWebSocketService, useClass: PokedexWebSocketService }
+    { provide: IPokedexWebSocketService, useClass: PokedexWebSocketService },
+    { provide: IUserSecretService, useClass: UserSecretService },
+    { provide: IUserSettingsService, useClass: UserSettingsService }
   ],
   declarations: [
     PokedexAppComponent,

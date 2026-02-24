@@ -8,7 +8,7 @@ import {
     WebSocketServer,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-import { Inject, Logger, UseGuards, UnauthorizedException } from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as jwt from 'jsonwebtoken';
 import { IAIService } from '../services/ai.service.interface';
@@ -38,17 +38,20 @@ export class AIGateway implements OnGatewayConnection, OnGatewayDisconnect {
         try {
             const token = client.handshake.auth.token || client.handshake.headers.authorization?.split(' ')[1];
             if (!token) {
-                throw new UnauthorizedException('No token provided');
+                this.logger.log(`Client connected as guest: ${client.id}`);
+                return;
             }
 
             const secret = this.configService.get<string>('JWT_SECRET') || 'temporary-secret-key';
-            jwt.verify(token, secret);
+            const payload = jwt.verify(token, secret) as { sub: string };
             
-            this.logger.log(`Client connected: ${client.id}`);
+            // Store user identity in socket data for later use in subscribers
+            client.data.userId = payload.sub;
+            
+            this.logger.log(`Client connected: ${client.id} (User: ${payload.sub})`);
         } catch (error) {
-            const message = error instanceof Error ? error.message : 'Unauthorized';
-            this.logger.error(`Connection unauthorized for client ${client.id}: ${message}`);
-            client.disconnect();
+            this.logger.warn(`Connection guest/unauthorized for client ${client.id}: ${error instanceof Error ? error.message : 'Invalid Token'}`);
+            // Don't disconnect, allow guest access with limited features
         }
     }
 
@@ -63,7 +66,8 @@ export class AIGateway implements OnGatewayConnection, OnGatewayDisconnect {
     ) {
         const { name, responseMode = 'live', ttsProvider, ttsMode } = data;
         const startTime = Date.now();
-        
+        const userId = client.data.userId as string | undefined;
+
         if (this.activeStreams.has(client.id)) {
             const oldStream = this.activeStreams.get(client.id);
             if (oldStream && typeof oldStream.destroy === 'function') {
@@ -73,10 +77,11 @@ export class AIGateway implements OnGatewayConnection, OnGatewayDisconnect {
             this.activeStreams.delete(client.id);
         }
 
-        this.logger.log(`[WS] Starting analysis for: ${name} (Client: ${client.id})`);
+        this.logger.log(`[WS] Starting analysis for: ${name} (User: ${userId || 'GUEST'}, Client: ${client.id})`);
 
         try {
-            const stream = await this.aiService.analyzePokemon(name, responseMode, ttsProvider, ttsMode);
+            // userId can be undefined here for guests
+            const stream = await this.aiService.analyzePokemon(userId, name, responseMode, ttsProvider, ttsMode);
             
             this.activeStreams.set(client.id, stream);
 

@@ -1,7 +1,7 @@
 import { WritableSignal } from '@angular/core';
+import { IImageSettings, PokedexTheme, ScreenMode } from '@shared';
 
-export type PokedexTheme = 'red' | 'yellow' | 'green';
-export type ScreenMode = 'dark' | 'retro';
+export { PokedexTheme, ScreenMode };
 
 export abstract class IThemeService {
   abstract currentTheme: WritableSignal<PokedexTheme>;
@@ -11,4 +11,5 @@ export abstract class IThemeService {
   abstract setTheme(theme: PokedexTheme): void;
   abstract toggleScreenMode(): void;
   abstract toggleCrt(): void;
+  abstract applySettings(settings: IImageSettings): void;
 }

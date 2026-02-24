@@ -9,6 +9,7 @@ export interface IPokemonAnalysisRequest {
   responseMode: 'text' | 'live' | 'audio';
   ttsProvider?: 'elevenlabs' | 'openai' | 'gemini';
   ttsMode?: 'fast' | 'quality';
+  userApiKey?: string;
 }
 
 export interface IPokemonAnalysisResponse {
@@ -18,4 +19,10 @@ export interface IPokemonAnalysisResponse {
 export interface IPokemonAnalysisChunk {
   text: string;
   isComplete?: boolean;
+}
+
+export interface IAnalysisEvent {
+  type: 'chunk' | 'error' | 'done';
+  data?: ArrayBuffer | string;
+  message?: string;
 }

@@ -16,7 +16,8 @@ export class UserController {
     async create(@Body() createUserDto: CreateUserDto) {
         const user = await this.userService.create(
             createUserDto.name,
-            createUserDto.password
+            createUserDto.password,
+            createUserDto.settings
         );
         
         const { password, ...result } = (user as any).toObject();

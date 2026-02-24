@@ -1,10 +1,12 @@
 import { HttpInterceptorFn } from '@angular/common/http';
-import { inject } from '@angular/core';
-import { IAuthService } from '../services/auth.service.interface';
 
+/**
+ * AUTH INTERCEPTOR
+ * Directly accesses LocalStorage to retrieve the token.
+ * This breaks circular dependencies between AuthService -> HttpClient -> Interceptor.
+ */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const authService = inject(IAuthService);
-  const token = authService.getToken();
+  const token = localStorage.getItem('pokedex_token');
 
   if (token) {
     const authReq = req.clone({

@@ -5,6 +5,7 @@ import { lastValueFrom } from 'rxjs';
 import { IPokemonAnalysisRequest } from '@shared';
 import { IAIRepository } from '../ai.repository.interface';
 import { Readable } from 'stream';
+import { AxiosError } from 'axios';
 
 @Injectable()
 export class HttpAIRepository implements IAIRepository {
@@ -39,7 +40,42 @@ export class HttpAIRepository implements IAIRepository {
             return response.data as Readable;
         } catch (error) {
             this.logger.error('Error calling AI Service Repository:', error);
-            throw new InternalServerErrorException('AI analysis backend is unreachable');
+
+            if (error instanceof AxiosError && error.response?.data) {
+                const message = await this.extractErrorMessage(error.response.data);
+                throw new InternalServerErrorException(message);
+            }
+
+            const message = error instanceof Error ? error.message : 'AI analysis backend is unreachable';
+            throw new InternalServerErrorException(message);
         }
+    }
+
+    private async extractErrorMessage(errorData: Readable | string | object): Promise<string> {
+        if (typeof errorData === 'string') return errorData;
+        
+        if (errorData instanceof Readable) {
+            try {
+                const chunks: Buffer[] = [];
+                for await (const chunk of errorData) {
+                    chunks.push(Buffer.from(chunk as Buffer | Uint8Array | string));
+                }
+                const body = Buffer.concat(chunks).toString();
+                try {
+                    const parsed = JSON.parse(body) as Record<string, string | undefined>;
+                    return parsed.message || body;
+                } catch {
+                    return body;
+                }
+            } catch {
+                return 'AI analysis service failed (could not parse error stream)';
+            }
+        }
+
+        if (errorData && 'message' in errorData && typeof (errorData as { message: string }).message === 'string') {
+            return (errorData as { message: string }).message;
+        }
+        
+        return 'AI analysis service failed';
     }
 }

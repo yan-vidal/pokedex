@@ -10,6 +10,7 @@ import { ISfxService } from '../../services/sfx.service.interface';
 import { IPokedexInteractionService } from '../../services/pokedex-interaction.service.interface';
 import { PokedexVoiceService } from '../../services/pokedex-voice.service';
 import { IPokedexLiveAudioService } from '../../services/pokedex-live-audio.service.interface';
+import { IUserSettingsService } from '../../services/user-settings.service.interface';
 
 @Component({
   selector: 'app-pokedex-shell',
@@ -26,6 +27,7 @@ export class PokedexShellComponent implements OnInit {
   private readonly interactionService: IPokedexInteractionService;
   private readonly voiceService: PokedexVoiceService;
   private readonly liveAudioService: IPokedexLiveAudioService;
+  private readonly settingsService: IUserSettingsService;
 
   isOpen = signal(false);
   zoomState = signal<'none' | 'left' | 'right'>('none');
@@ -45,6 +47,7 @@ export class PokedexShellComponent implements OnInit {
     @Inject(ISfxService) sfx: ISfxService,
     @Inject(IPokedexInteractionService) interactionService: IPokedexInteractionService,
     @Inject(IPokedexLiveAudioService) liveAudioService: IPokedexLiveAudioService,
+    @Inject(IUserSettingsService) settingsService: IUserSettingsService,
     voiceService: PokedexVoiceService
   ) {
     this.pokemonService = pokemonService;
@@ -53,6 +56,7 @@ export class PokedexShellComponent implements OnInit {
     this.interactionService = interactionService;
     this.liveAudioService = liveAudioService;
     this.voiceService = voiceService;
+    this.settingsService = settingsService;
 
     this.interactionService.shellDoubleClick$.subscribe((side) => {
       if (side === 'left') {
@@ -63,17 +67,8 @@ export class PokedexShellComponent implements OnInit {
     });
 
     effect(() => {
-      if (this.authService.isLoggedIn()) {
-        untracked(() => this.loadPokemons());
-      } else {
-        this.pokemons.set([]);
-        this.selectedPokemon.set(null);
-        this.isOpen.set(false);
-        this.zoomState.set('none');
-        untracked(() => this.viewMode.set('artwork'));
-        this.voiceService.stop();
-        this.liveAudioService.stop();
-      }
+      // Load pokemons initially regardless of login
+      untracked(() => this.loadPokemons());
     }, { allowSignalWrites: true });
   }
 
@@ -110,7 +105,8 @@ export class PokedexShellComponent implements OnInit {
     this.pokemonService.getPokemonDetails(name).subscribe({
       next: (details) => {
         this.selectedPokemon.set(details);
-        this.pokemonService.analyzePokemon(name, 'audio');
+        const mode = this.settingsService.allSettings()?.ia.selectedMode || 'text';
+        this.pokemonService.analyzePokemon(name, mode);
       },
       error: (err) => console.error('Error loading details', err)
     });
@@ -134,10 +130,6 @@ export class PokedexShellComponent implements OnInit {
   }
 
   toggleOpen(): void {
-    if (!this.authService.isLoggedIn() && !this.isOpen()) {
-      this.accessDeniedTrigger.update(v => v + 1);
-      return;
-    }
     this.setOpen(!this.isOpen());
   }
 
@@ -208,11 +200,7 @@ export class PokedexShellComponent implements OnInit {
       // ... swipe logic
       if (!this.isOpen()) {
         if (diffX > 0) {
-          if (!this.authService.isLoggedIn()) {
-            this.accessDeniedTrigger.update(v => v + 1);
-          } else {
-            this.setOpen(true);
-          }
+          this.setOpen(true);
         }
       } else {
         const currentZoom = this.zoomState();

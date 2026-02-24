@@ -2,8 +2,12 @@ import { Injectable, Inject, OnDestroy } from '@angular/core';
 import { io, Socket } from 'socket.io-client';
 import { Observable, Subject } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { IAuthService } from './auth.service.interface';
 import { IPokedexWebSocketService } from './pokedex-websocket.service.interface';
+import { IAnalysisEvent } from '@shared';
+
+type ChunkHandler = (chunk: ArrayBuffer | string) => void;
+type DoneHandler = () => void;
+type ErrorHandler = (error: IAnalysisEvent) => void;
 
 @Injectable()
 export class PokedexWebSocketService extends IPokedexWebSocketService implements OnDestroy {
@@ -11,27 +15,29 @@ export class PokedexWebSocketService extends IPokedexWebSocketService implements
   
   private readonly baseUrl = environment.apiUrl.split('/api')[0];
 
-  constructor(
-    @Inject(IAuthService) private readonly authService: IAuthService
-  ) {
+  constructor() {
     super();
   }
 
   override connect(): void {
-    if (this.socket?.connected) return;
+    // Disconnect any existing socket to ensure clean state with new token
+    if (this.socket) {
+      this.socket.disconnect();
+    }
 
-    const token = this.authService.getToken();
+    const token = localStorage.getItem('pokedex_token');
     
     this.socket = io(`${this.baseUrl}/ai`, {
       auth: { token },
       transports: ['websocket'],
+      forceNew: true // Ensure a fresh connection
     });
 
     this.socket.on('connect', () => {
       console.log('[WS] Connected to AI gateway');
     });
 
-    this.socket.on('disconnect', (reason) => {
+    this.socket.on('disconnect', (reason: string) => {
       console.log('[WS] Disconnected from AI gateway:', reason);
     });
   }
@@ -52,28 +58,29 @@ export class PokedexWebSocketService extends IPokedexWebSocketService implements
     mode: 'text' | 'live' | 'audio' = 'live',
     ttsProvider: string = 'elevenlabs',
     ttsMode: 'quality' | 'fast' = 'quality'
-  ): Observable<any> {
+  ): Observable<IAnalysisEvent> {
     if (!this.socket?.connected) {
       this.connect();
     }
 
-    const subject = new Subject<any>();
+    const subject = new Subject<IAnalysisEvent>();
 
     if (!this.socket) {
-      subject.error('Socket not initialized');
+      const errorEvent: IAnalysisEvent = { type: 'error', message: 'Socket not initialized' };
+      subject.error(errorEvent);
       return subject.asObservable();
     }
 
-    const onChunk = (chunk: ArrayBuffer) => {
+    const onChunk: ChunkHandler = (chunk: ArrayBuffer | string) => {
       subject.next({ type: 'chunk', data: chunk });
     };
 
-    const onDone = () => {
+    const onDone: DoneHandler = () => {
       this.cleanup(onChunk, onDone, onError);
       subject.complete();
     };
 
-    const onError = (error: any) => {
+    const onError: ErrorHandler = (error: IAnalysisEvent) => {
       console.error('[WS] Analysis error:', error);
       this.cleanup(onChunk, onDone, onError);
       subject.error(error);
@@ -93,7 +100,7 @@ export class PokedexWebSocketService extends IPokedexWebSocketService implements
     return subject.asObservable();
   }
 
-  private cleanup(onChunk: any, onDone: any, onError: any) {
+  private cleanup(onChunk: ChunkHandler, onDone: DoneHandler, onError: ErrorHandler) {
     if (this.socket) {
       this.socket.off('analysis-chunk', onChunk);
       this.socket.off('analysis-done', onDone);

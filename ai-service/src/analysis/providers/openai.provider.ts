@@ -1,5 +1,4 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { HttpService } from '@nestjs/axios';
 import { ITTSProvider } from './tts-provider.interface';
 import { PassThrough } from 'stream';
@@ -8,17 +7,16 @@ import { firstValueFrom } from 'rxjs';
 @Injectable()
 export class OpenAIProvider implements ITTSProvider {
   private readonly logger = new Logger(OpenAIProvider.name);
-  private readonly apiKey: string;
   private readonly apiUrl = 'https://api.openai.com/v1/audio/speech';
 
   constructor(
-    private readonly configService: ConfigService,
     private readonly httpService: HttpService,
-  ) {
-    this.apiKey = this.configService.get<string>('OPENAI_API_KEY') || '';
-  }
+  ) {}
 
-  async generateAudioStream(text: string, targetStream: PassThrough): Promise<void> {
+  /**
+   * Streams audio synthesis from OpenAI
+   */
+  async streamAudio(text: string, targetStream: PassThrough, apiKey: string): Promise<void> {
     const startTime = Date.now();
     this.logger.log(`[OPENAI-TTS] [${startTime}] Synthesizing with tts-1: "${text.substring(0, 30)}..."`);
 
@@ -35,7 +33,7 @@ export class OpenAIProvider implements ITTSProvider {
           },
           {
             headers: {
-              'Authorization': `Bearer ${this.apiKey}`,
+              'Authorization': `Bearer ${apiKey}`,
               'Content-Type': 'application/json',
             },
             responseType: 'stream',

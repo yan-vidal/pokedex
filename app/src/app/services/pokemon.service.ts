@@ -9,7 +9,9 @@ import { IAuthService } from './auth.service.interface';
 import { IPokedexLiveAudioService } from './pokedex-live-audio.service.interface';
 import { IPokedexInteractionService } from './pokedex-interaction.service.interface';
 import { IPokedexWebSocketService } from './pokedex-websocket.service.interface';
+import { IUserSettingsService } from './user-settings.service.interface';
 import { Subscription } from 'rxjs';
+import { IAnalysisEvent } from '@shared';
 
 @Injectable()
 export class PokemonService implements IPokemonService {
@@ -23,7 +25,8 @@ export class PokemonService implements IPokemonService {
     @Inject(IPokedexLiveAudioService) private readonly liveAudioService: IPokedexLiveAudioService,
     @Inject(IAuthService) private readonly authService: IAuthService,
     @Inject(IPokedexInteractionService) private readonly interactionService: IPokedexInteractionService,
-    @Inject(IPokedexWebSocketService) private readonly wsService: IPokedexWebSocketService
+    @Inject(IPokedexWebSocketService) private readonly wsService: IPokedexWebSocketService,
+    @Inject(IUserSettingsService) private readonly settingsService: IUserSettingsService
   ) {}
 
   getPokemons(limit: number = 20, offset: number = 0, search?: string): Observable<IPokemonList> {
@@ -67,26 +70,34 @@ export class PokemonService implements IPokemonService {
       let sentenceBuffer = '';
       const decoder = new TextDecoder();
 
+      const settings = this.settingsService.allSettings();
+      const uiProvider = settings?.ia.selectedProvider || 'local';
+      
+      // If local is selected, we only need text from the backend
+      const effectiveMode = uiProvider === 'local' ? 'text' : mode;
+      const ttsProvider = uiProvider === 'local' ? undefined : uiProvider;
+      const ttsMode = settings?.ia.selectedMode === 'live' ? 'fast' : 'quality';
+
       this.activeAnalysisSubscription = this.wsService.analyze(
         name, 
-        mode,
-        'gemini',
-        'quality'
+        effectiveMode,
+        ttsProvider,
+        ttsMode
       ).subscribe({
-        next: (event) => {
-          if (event.type === 'chunk') {
+        next: (event: IAnalysisEvent) => {
+          if (event.type === 'chunk' && event.data) {
             if (!firstChunkReceived) {
               console.log(`[FRONT] [${Date.now()}] First WebSocket chunks received! Latency: ${Date.now() - startTime}ms`);
               firstChunkReceived = true;
               this.interactionService.setThinking(false);
             }
 
-            if (mode === 'live' || mode === 'audio') {
-              this.liveAudioService.playChunk(event.data);
+            if (effectiveMode === 'live' || effectiveMode === 'audio') {
+              this.liveAudioService.playChunk(event.data as ArrayBuffer);
             } else {
               const chunk = typeof event.data === 'string'
                 ? event.data
-                : decoder.decode(event.data, { stream: true });
+                : decoder.decode(event.data as ArrayBuffer, { stream: true });
               
               sentenceBuffer += chunk;
               const sentenceEndRegex = /[.!?]/;
@@ -98,14 +109,15 @@ export class PokemonService implements IPokemonService {
           }
         },
         complete: () => {
-          if (mode === 'text' && sentenceBuffer.trim()) {
+          if (effectiveMode === 'text' && sentenceBuffer.trim()) {
             this.voiceService.speak(sentenceBuffer, false);
           }
           console.log(`[FRONT] WebSocket analysis complete for ${name}`);
         },
-        error: (err) => {
+        error: (err: IAnalysisEvent) => {
           this.interactionService.setThinking(false);
           this.interactionService.setSpeaking(false);
+          this.interactionService.setErrorMessage(err.message || 'Analysis failed');
           console.error('WebSocket analysis error:', err);
         }
       });

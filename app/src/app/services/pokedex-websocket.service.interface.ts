@@ -1,4 +1,5 @@
 import { Observable } from 'rxjs';
+import { IAnalysisEvent } from '@shared';
 
 export abstract class IPokedexWebSocketService {
   abstract connect(): void;
@@ -8,6 +9,6 @@ export abstract class IPokedexWebSocketService {
     mode: 'text' | 'live' | 'audio',
     ttsProvider?: string,
     ttsMode?: 'quality' | 'fast'
-  ): Observable<any>;
+  ): Observable<IAnalysisEvent>;
   abstract isConnected(): boolean;
 }

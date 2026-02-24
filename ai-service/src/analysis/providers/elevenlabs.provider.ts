@@ -1,5 +1,4 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { HttpService } from '@nestjs/axios';
 import { ITTSProvider } from './tts-provider.interface';
 import { PassThrough } from 'stream';
@@ -8,19 +7,18 @@ import { firstValueFrom } from 'rxjs';
 @Injectable()
 export class ElevenLabsProvider implements ITTSProvider {
   private readonly logger = new Logger(ElevenLabsProvider.name);
-  private readonly apiKey: string;
   // Default voice ID (Bella), clear and fast.
   private readonly voiceId = 'EXAVITQu4vr4xnSDxMaL'; 
   private readonly apiUrl = `https://api.elevenlabs.io/v1/text-to-speech/${this.voiceId}/stream`;
 
   constructor(
-    private readonly configService: ConfigService,
     private readonly httpService: HttpService,
-  ) {
-    this.apiKey = this.configService.get<string>('ELEVEN_LABS_API_KEY') || '';
-  }
+  ) {}
 
-  async generateAudioStream(text: string, targetStream: PassThrough): Promise<void> {
+  /**
+   * Streams audio synthesis from ElevenLabs
+   */
+  async streamAudio(text: string, targetStream: PassThrough, apiKey: string): Promise<void> {
     const startTime = Date.now();
     this.logger.log(`[ELEVENLABS-TTS] [${startTime}] Synthesizing with flash-v2.5: "${text.substring(0, 30)}..."`);
 
@@ -38,7 +36,7 @@ export class ElevenLabsProvider implements ITTSProvider {
           },
           {
             headers: {
-              'xi-api-key': this.apiKey,
+              'xi-api-key': apiKey,
               'Content-Type': 'application/json',
             },
             responseType: 'stream',
